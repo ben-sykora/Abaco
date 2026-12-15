@@ -1,0 +1,78 @@
+/*
+ * Design tokens taken from abacocapital.co (computed styles, Dec 2026).
+ * Only values are reused; no Ábaco stylesheet or image is copied.
+ */
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap");
+
+:root {
+  /* Type */
+  --font-sans: "Poppins", -apple-system, sans-serif;
+  --font-accent: "Tiro Devanagari Hindi", Georgia, serif; /* italic purple headline words */
+
+  /* Brand */
+  --primary: #7578ff; /* buttons, outlines */
+  --primary-strong: #6155f5; /* amounts, highlights */
+  --accent: #4f54f8; /* serif accent words in headlines */
+  --primary-tint: rgba(97, 85, 245, 0.12);
+
+  /* Text */
+  --navy: #0c2742; /* headings, nav */
+  --ink: #2d2f31; /* section headings */
+  --text: #4d525b; /* body */
+  --muted: #656b75;
+  --deep: #1c0f64; /* text links */
+
+  /* Surfaces */
+  --bg: #ffffff;
+  --surface: #f8f8f8; /* simulator panels */
+  --surface-2: #f1f4f9;
+  --surface-3: #eceef4;
+  --border: #eceef4;
+
+  /* Status */
+  --success: #2fbd6b; /* also their WhatsApp button */
+  --warning: #f5a524; /* not on their site: needed for "late" states */
+  --danger: #e5484d; /* not on their site: needed for the day-30 cliff */
+
+  /* Shape */
+  --radius-btn: 6px;
+  --radius-card: 12px;
+  --radius-tile: 14px;
+  --radius-lg: 32px;
+  --shadow-card: 0 11px 30px rgba(154, 161, 177, 0.2);
+  --shadow-sm: 0 2px 6px rgba(12, 12, 13, 0.043);
+
+  /* Scale (their h1 48px/500, h2 52px/500, body 16px, buttons 14px/500) */
+  --fs-h1: 48px;
+  --fs-h2: 40px;
+  --fs-body: 16px;
+  --fs-btn: 14px;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  color: var(--text);
+  background: var(--bg);
+}
+
+h1, h2, h3 { color: var(--navy); font-weight: 500; }
+
+.accent { font-family: var(--font-accent); font-style: italic; color: var(--accent); font-weight: 400; }
+
+.btn {
+  font: 500 var(--fs-btn) var(--font-sans);
+  padding: 15px 25px;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #fff;
+  cursor: pointer;
+}
+.btn-outline { background: transparent; color: var(--primary); border-width: 2px; }
+
+.panel { background: var(--surface); border-radius: var(--radius-card); padding: 16px; }
+.card { background: var(--bg); border-radius: var(--radius-tile); box-shadow: var(--shadow-card); }
+
+/* Numbers must survive machine translation (the bug on their simulator) */
+.money, [data-money] { font-variant-numeric: tabular-nums; }
