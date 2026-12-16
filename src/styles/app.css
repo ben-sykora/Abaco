@@ -261,3 +261,6 @@ select.input { appearance: auto; }
 .assume:hover { opacity: 1; }
 .home-more { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 28px; }
 .home-more .link-btn { font-size: 15px; text-decoration: none; }
+
+/* Space between the term buttons and the "Other term" label */
+.seg + .field-label { margin-top: 18px; }
