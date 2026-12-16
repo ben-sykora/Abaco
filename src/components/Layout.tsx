@@ -1,41 +1,54 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
+import { useLang, type Key, type Lang } from "../i18n.tsx";
 
-const nav = [
-  { to: "/simulador", label: "Simulador" },
-  { to: "/solicitud", label: "Solicitud" },
-  { to: "/factura/INV-1042", label: "Mi factura" },
-  { to: "/agente", label: "Agentes" },
-  { to: "/caso", label: "El caso" },
+const nav: { to: string; key: Key }[] = [
+  { to: "/simulador", key: "nav.simulator" },
+  { to: "/solicitud", key: "nav.request" },
+  { to: "/factura/INV-1042", key: "nav.invoice" },
+  { to: "/agente", key: "nav.agents" },
+  { to: "/caso", key: "nav.case" },
 ];
 
 export default function Layout() {
+  const { lang, setLang, t } = useLang();
+  const langs: Lang[] = ["es", "en"];
   return (
     <>
       <header className="site-header">
         <div className="container header-inner">
-          <Link to="/" className="wordmark" aria-label="Inicio">
-            <span translate="no">ābaco</span>
-            <span className="badge">Prototipo</span>
+          <Link to="/" className="wordmark" aria-label="ābaco">
+            <span>ābaco</span>
+            <span className="badge">{t("badge")}</span>
           </Link>
-          <nav className="main-nav">
-            {nav.map((n) => (
-              <NavLink key={n.to} to={n.to}>
-                {n.label}
-              </NavLink>
-            ))}
-          </nav>
+          <div className="header-right">
+            <nav className="main-nav">
+              {nav.map((n) => (
+                <NavLink key={n.to} to={n.to}>
+                  {t(n.key)}
+                </NavLink>
+              ))}
+            </nav>
+            <div className="lang-switch" role="group" aria-label="Idioma / Language">
+              {langs.map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  className={l === lang ? "active" : ""}
+                  aria-pressed={l === lang}
+                  onClick={() => setLang(l)}
+                >
+                  {l.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </header>
       <main className="container">
         <Outlet />
       </main>
       <footer className="site-footer">
-        <div className="container">
-          Prototipo creado por Ben Sykora como parte de un proceso de entrevista. No está afiliado a
-          Ábaco ni es una oferta de financiamiento. Datos y condiciones ficticios del caso.
-          <br />
-          Prototype by Ben Sykora for an interview case. Not affiliated with Ábaco. Fictitious terms.
-        </div>
+        <div className="container">{t("footer")}</div>
       </footer>
     </>
   );

@@ -7,21 +7,24 @@ import Layout from "./components/Layout.tsx";
 import Home from "./pages/Home.tsx";
 import Simulador from "./pages/Simulador.tsx";
 import Placeholder from "./pages/Placeholder.tsx";
+import { LangProvider } from "./i18n.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
+      <LangProvider>
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="simulador" element={<Simulador />} />
-          <Route path="solicitud" element={<Placeholder title="Solicitud de adelanto" />} />
-          <Route path="factura/:id" element={<Placeholder title="Mi factura" />} />
-          <Route path="agente" element={<Placeholder title="Generador de enlaces para agentes" />} />
-          <Route path="caso" element={<Placeholder title="El caso" />} />
-          <Route path="*" element={<Placeholder title="Página no encontrada" />} />
+          <Route path="solicitud" element={<Placeholder titleKey="nav.request" />} />
+          <Route path="factura/:id" element={<Placeholder titleKey="nav.invoice" />} />
+          <Route path="agente" element={<Placeholder titleKey="nav.agents" />} />
+          <Route path="caso" element={<Placeholder titleKey="nav.case" />} />
+          <Route path="*" element={<Placeholder titleKey="ph.notFound" />} />
         </Route>
       </Routes>
+      </LangProvider>
     </BrowserRouter>
   </StrictMode>,
 );

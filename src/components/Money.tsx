@@ -1,9 +1,9 @@
 const fmt = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
-/** Money is never translated by the browser (avoids the NaN bug on the live site). */
+/** Consistent USD formatting. The whole page is, so no per-span marker is needed. */
 export default function Money({ cents }: { cents: number }) {
   return (
-    <span className="money" translate="no">
+    <span className="money">
       {fmt.format(cents / 100)}
     </span>
   );
