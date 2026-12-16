@@ -32,9 +32,11 @@ export default function Simulador() {
   const valid = amount > 0;
   const q = useMemo(() => (valid ? quote(amount, term) : null), [amount, term, valid]);
   const late = useMemo(
-    () => (valid ? [10, 20, 30, 31].map((d) => settle(amount, term, d)) : []),
+    () => (valid ? [0, 10, 20, 30, 31].map((d) => settle(amount, term, d)) : []),
     [amount, term, valid],
   );
+
+  const dailyLateCents = q ? Math.round(q.advanceCents * TERMS.lateDailyRate) : 0;
 
   return (
     <section className="page sim">
@@ -91,22 +93,45 @@ export default function Simulador() {
           </dl>
 
           <h3>{t("sim.lateTitle")}</h3>
-          <table className="late">
+          <p className="small daily">
+            {t("sim.perDayA")} <strong><Money cents={dailyLateCents} /></strong> {t("sim.perDayB")}
+          </p>
+          <table className="late-table">
+            <thead>
+              <tr>
+                <th>{t("sim.colDays")}</th>
+                <th className="col-fee">{t("sim.colFee")}</th>
+                <th>{t("sim.colCost")}</th>
+                <th>{t("sim.colReceive")}</th>
+              </tr>
+            </thead>
             <tbody>
               {late.map((s) => (
                 <tr key={s.daysLate} className={s.status}>
-                  <td>{s.daysLate} {t("sim.daysLate")}</td>
+                  <td>
+                    {s.status === "on_time"
+                      ? t("sim.onTime")
+                      : s.status === "recourse"
+                        ? `${TERMS.graceDays + 1}+`
+                        : s.daysLate}
+                    <span className="fee-inline">
+                      {t("sim.colFee")}: <Money cents={s.lateFeeCents} />
+                    </span>
+                  </td>
+                  <td className="col-fee"><Money cents={s.lateFeeCents} /></td>
+                  <td><Money cents={s.totalCostCents} /></td>
                   <td>
                     {s.status === "recourse" ? (
-                      <>{t("sim.youOwe")} <Money cents={s.smeOwesCents} /></>
+                      <><span className="owe-label">{t("sim.youOwe")}</span><Money cents={s.smeOwesCents} /></>
                     ) : (
-                      <>{t("sim.youReceive")} <Money cents={s.remainderCents} /></>
+                      <Money cents={s.remainderCents} />
                     )}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          <p className="small muted recourse-note">{t("sim.recourseNote")}</p>
         </div>
       )}
     </section>
