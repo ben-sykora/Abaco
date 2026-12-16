@@ -24,7 +24,7 @@ export default function Layout() {
       <header className="site-header">
         <div className="container header-inner">
           <Link to="/" className="wordmark" aria-label="ābaco">
-            <span>ābaco</span>
+            <img src="/abaco-logo.png" alt="ābaco" className="logo" width={115} height={32} />
             <span className="badge">{t("badge")}</span>
           </Link>
           <div className="header-right">

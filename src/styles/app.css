@@ -264,3 +264,4 @@ select.input { appearance: auto; }
 
 /* Space between the term buttons and the "Other term" label */
 .seg + .field-label { margin-top: 18px; }
+.wordmark .logo { height: 32px; width: auto; display: block; }
