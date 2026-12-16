@@ -10,6 +10,7 @@ import Placeholder from "./pages/Placeholder.tsx";
 import Factura from "./pages/Factura.tsx";
 import Solicitud from "./pages/Solicitud.tsx";
 import Agente from "./pages/Agente.tsx";
+import Caso from "./pages/Caso.tsx";
 import { LangProvider } from "./i18n.tsx";
 
 createRoot(document.getElementById("root")!).render(
@@ -23,7 +24,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="solicitud" element={<Solicitud />} />
           <Route path="factura/:id" element={<Factura />} />
           <Route path="agente" element={<Agente />} />
-          <Route path="caso" element={<Placeholder titleKey="nav.case" />} />
+          <Route path="caso" element={<Caso />} />
           <Route path="*" element={<Placeholder titleKey="ph.notFound" />} />
         </Route>
       </Routes>
