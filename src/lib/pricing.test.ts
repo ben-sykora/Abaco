@@ -119,3 +119,56 @@ test("milestones across a month and year boundary", () => {
 test("milestones across a leap day", () => {
   assert.equal(milestones("2028-02-01", 30).dueDate, "2028-03-02");
 });
+
+import { snapshot } from "./pricing.ts";
+
+test("snapshot: day 20 of a 60-day advance", () => {
+  const s = snapshot(10_000, 60, 20);
+  assert.equal(s.phase, "active");
+  assert.equal(s.daysToDue, 40);
+  assert.equal(s.daysUntilRecourse, 71); // recourse starts day 91
+  assert.equal(usd(s.costSoFarCents), 525); // interest is fixed to the due date (A3)
+  assert.equal(usd(s.remainderIfPaidTodayCents), 975);
+  assert.equal(usd(s.balanceTodayCents), 9_025);
+});
+
+test("snapshot: on the due date", () => {
+  const s = snapshot(10_000, 60, 60);
+  assert.equal(s.phase, "active");
+  assert.equal(s.daysToDue, 0);
+  assert.equal(s.lateFeeSoFarCents, 0);
+});
+
+test("snapshot: 12 days past due", () => {
+  const s = snapshot(10_000, 60, 72);
+  assert.equal(s.phase, "late");
+  assert.equal(s.daysPastDue, 12);
+  assert.equal(usd(s.lateFeeSoFarCents), 102); // 8,500 x 0.1% x 12
+  assert.equal(usd(s.remainderIfPaidTodayCents), 873); // 1,500 - 525 - 102
+  assert.equal(usd(s.balanceTodayCents), 9_127);
+  assert.equal(s.daysUntilRecourse, 19);
+});
+
+test("snapshot: day 30 past due is the last late day, day 31 is recourse", () => {
+  assert.equal(snapshot(10_000, 60, 90).phase, "late");
+  assert.equal(snapshot(10_000, 60, 90).daysUntilRecourse, 1);
+  const r = snapshot(10_000, 60, 91);
+  assert.equal(r.phase, "recourse");
+  assert.equal(usd(r.balanceTodayCents), 9_280);
+  assert.equal(r.remainderIfPaidTodayCents, 0);
+});
+
+test("snapshot: paid early, then later dates show the final settlement", () => {
+  const before = snapshot(10_000, 60, 50, 55);
+  assert.equal(before.phase, "active");
+  const after = snapshot(10_000, 60, 70, 55);
+  assert.equal(after.phase, "paid");
+  assert.equal(usd(after.settlement!.remainderCents), 975); // early payment: same cost (A3)
+});
+
+test("snapshot: paid 8 days late", () => {
+  const s = snapshot(10_000, 60, 80, 68);
+  assert.equal(s.phase, "paid");
+  assert.equal(usd(s.lateFeeSoFarCents), 68);
+  assert.equal(usd(s.settlement!.remainderCents), 907);
+});

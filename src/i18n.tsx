@@ -65,6 +65,54 @@ const dict = {
     "sim.onTime": "0 (a tiempo)",
     "sim.recourseNote": "Después de 30 días de atraso, cubres el saldo con nosotros: el adelanto más todos los costos. Tu cliente te sigue debiendo la factura completa.",
 
+    "inv.title": "Factura",
+    "inv.for": "Cliente",
+    "inv.amount": "Monto",
+    "inv.term": "Plazo",
+    "inv.onTrack": "Todo en orden",
+    "inv.dueSoon": "Tu cliente paga pronto",
+    "inv.dueToday": "Tu cliente paga hoy",
+    "inv.activeBody": "Tu cliente debe pagarnos en {days} días, el {due}. Cuando nos pague, te enviamos {remainder}.",
+    "inv.dueTodayBody": "Hoy vence la factura. Cuando tu cliente nos pague, te enviamos {remainder}.",
+    "inv.lateTitle": "Tu cliente lleva {days} días de atraso",
+    "inv.lateBody": "Cada día de atraso te cuesta {daily}. Si tu cliente nos paga hoy, recibes {remainder}. Si no ha pagado al {lastDay}, desde el {recourse} cubres el saldo de {owed}.",
+    "inv.recourseTitle": "Ahora cubres el saldo",
+    "inv.recourseBody": "Tu cliente lleva más de 30 días de atraso. Nos debes {owed}: el adelanto más todos los costos. Tu cliente te sigue debiendo la factura completa de {amount}.",
+    "inv.paidTitle": "Pagada. Te enviamos {remainder}",
+    "inv.paidBody": "Tu cliente nos pagó el {date}. Costo total: {cost}.",
+    "inv.paidLateBody": "Tu cliente nos pagó el {date}, con {days} días de atraso. Costo total: {cost}.",
+    "inv.timeline": "Línea de tiempo",
+    "inv.mAdvance": "Recibiste el adelanto",
+    "inv.mDue": "Vence la factura",
+    "inv.mLastDay": "Último día para que tu cliente pague",
+    "inv.mRecourse": "Cubres el saldo",
+    "inv.mPaid": "Tu cliente pagó",
+    "inv.today": "Hoy",
+    "inv.money": "Tu dinero",
+    "inv.received": "Recibiste el {date}",
+    "inv.costsSoFar": "Costos hasta hoy",
+    "inv.lateFees": "Cargos por atraso",
+    "inv.ifPaidToday": "Si tu cliente nos paga hoy, recibes",
+    "inv.remainderPaid": "Te enviamos",
+    "inv.youOwe": "Nos debes",
+    "inv.next": "Lo que sigue",
+    "inv.nothingNext": "Nada pendiente. Este adelanto está cerrado.",
+    "inv.inDays": "en {days} días",
+    "inv.recourseNext": "Escríbenos para acordar cómo cubrir el saldo. Si tu cliente te paga, puedes usar ese pago.",
+    "inv.settleTitle": "Detén los cargos por atraso",
+    "inv.settleBody": "Puedes cerrar este adelanto hoy pagándonos {balance}. Los cargos se detienen y cobras la factura completa de {amount} directamente a tu cliente.",
+    "inv.settleSaves": "Frente a esperar al día 31, ahorras hasta {saves}.",
+    "inv.proposal": "Propuesta",
+    "inv.demo": "Control de demostración",
+    "inv.simulate": "Simula la fecha de hoy",
+    "inv.simDay": "Día {day} desde la aprobación",
+    "inv.reset": "Volver a hoy",
+    "inv.others": "Facturas de {sme}",
+    "inv.notFound": "No encontramos esa factura.",
+    "inv.st.active": "En plazo",
+    "inv.st.late": "Atrasada",
+    "inv.st.recourse": "Saldo pendiente",
+    "inv.st.paid": "Pagada",
     "ph.building": "En construcción.",
     "ph.notFound": "Página no encontrada",
   },
@@ -118,6 +166,54 @@ const dict = {
     "sim.onTime": "0 (on time)",
     "sim.recourseNote": "After 30 days late, you cover the balance with us: the advance plus all costs. Your client still owes you the full invoice.",
 
+    "inv.title": "Invoice",
+    "inv.for": "Client",
+    "inv.amount": "Amount",
+    "inv.term": "Term",
+    "inv.onTrack": "On track",
+    "inv.dueSoon": "Your client pays soon",
+    "inv.dueToday": "Your client pays today",
+    "inv.activeBody": "Your client is due to pay us in {days} days, on {due}. When they pay us, we'll send you {remainder}.",
+    "inv.dueTodayBody": "The invoice is due today. When your client pays us, we'll send you {remainder}.",
+    "inv.lateTitle": "Your client is {days} days late",
+    "inv.lateBody": "Each day late costs you {daily}. If your client pays us today, you receive {remainder}. If they haven't paid by {lastDay}, from {recourse} you cover the balance of {owed}.",
+    "inv.recourseTitle": "You now cover the balance",
+    "inv.recourseBody": "Your client is more than 30 days late. You owe us {owed}: the advance plus all costs. Your client still owes you the full invoice of {amount}.",
+    "inv.paidTitle": "Paid. We sent you {remainder}",
+    "inv.paidBody": "Your client paid us on {date}. Total cost: {cost}.",
+    "inv.paidLateBody": "Your client paid us on {date}, {days} days late. Total cost: {cost}.",
+    "inv.timeline": "Timeline",
+    "inv.mAdvance": "You received the advance",
+    "inv.mDue": "Invoice due",
+    "inv.mLastDay": "Last day your client can pay",
+    "inv.mRecourse": "You cover the balance",
+    "inv.mPaid": "Your client paid",
+    "inv.today": "Today",
+    "inv.money": "Your money",
+    "inv.received": "Received on {date}",
+    "inv.costsSoFar": "Costs to date",
+    "inv.lateFees": "Late fees",
+    "inv.ifPaidToday": "If your client pays us today, you receive",
+    "inv.remainderPaid": "We sent you",
+    "inv.youOwe": "You owe us",
+    "inv.next": "What's next",
+    "inv.nothingNext": "Nothing pending. This advance is closed.",
+    "inv.inDays": "in {days} days",
+    "inv.recourseNext": "Message us to agree how you will cover the balance. If your client pays you, you can use that payment.",
+    "inv.settleTitle": "Stop the late fees",
+    "inv.settleBody": "You can close this advance today by paying us {balance}. The fees stop, and you collect the full {amount} invoice from your client directly.",
+    "inv.settleSaves": "Compared with waiting until day 31, you save up to {saves}.",
+    "inv.proposal": "Proposal",
+    "inv.demo": "Demo control",
+    "inv.simulate": "Simulate today's date",
+    "inv.simDay": "Day {day} since approval",
+    "inv.reset": "Back to today",
+    "inv.others": "Invoices for {sme}",
+    "inv.notFound": "We couldn't find that invoice.",
+    "inv.st.active": "In term",
+    "inv.st.late": "Late",
+    "inv.st.recourse": "Balance due",
+    "inv.st.paid": "Paid",
     "ph.building": "Under construction.",
     "ph.notFound": "Page not found",
   },
@@ -125,10 +221,26 @@ const dict = {
 
 export type Key = keyof (typeof dict)["es"];
 
-const LangContext = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: Key) => string }>({
+type Vars = Record<string, string | number>;
+interface Ctx {
+  lang: Lang;
+  setLang: (l: Lang) => void;
+  t: (k: Key) => string;
+  /** Template with {placeholders}. */
+  tf: (k: Key, vars: Vars) => string;
+  date: (iso: string) => string;
+}
+
+const fill = (tpl: string, vars: Vars) => tpl.replace(/\{(\w+)\}/g, (_, v) => String(vars[v] ?? ""));
+const usdFmt = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+export const usd = (cents: number) => usdFmt.format(cents / 100);
+
+const LangContext = createContext<Ctx>({
   lang: "es",
   setLang: () => {},
   t: (k) => dict.es[k],
+  tf: (k, v) => fill(dict.es[k], v),
+  date: (iso) => iso,
 });
 
 function initialLang(): Lang {
@@ -169,7 +281,17 @@ export function LangProvider({ children }: { children: ReactNode }) {
   }, [lang]);
 
   const t = (k: Key) => dict[lang][k];
-  return <LangContext.Provider value={{ lang, setLang, t }}>{children}</LangContext.Provider>;
+  const tf = (k: Key, vars: Vars) => fill(dict[lang][k], vars);
+  const date = (iso: string) =>
+    new Intl.DateTimeFormat(lang === "es" ? "es-SV" : "en-US", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(iso + "T00:00:00Z"));
+  return (
+    <LangContext.Provider value={{ lang, setLang, t, tf, date }}>{children}</LangContext.Provider>
+  );
 }
 
 export const useLang = () => useContext(LangContext);

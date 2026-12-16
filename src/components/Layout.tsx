@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useLang, type Key, type Lang } from "../i18n.tsx";
 
 const nav: { to: string; key: Key }[] = [
@@ -11,6 +11,8 @@ const nav: { to: string; key: Key }[] = [
 
 export default function Layout() {
   const { lang, setLang, t } = useLang();
+  const { pathname } = useLocation();
+  const section = (to: string) => "/" + to.split("/")[1];
   const langs: Lang[] = ["es", "en"];
   return (
     <>
@@ -23,7 +25,11 @@ export default function Layout() {
           <div className="header-right">
             <nav className="main-nav">
               {nav.map((n) => (
-                <NavLink key={n.to} to={n.to}>
+                <NavLink
+                  key={n.to}
+                  to={n.to}
+                  className={() => (pathname.startsWith(section(n.to)) ? "active" : "")}
+                >
                   {t(n.key)}
                 </NavLink>
               ))}

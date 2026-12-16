@@ -182,3 +182,69 @@ export function milestones(approvalIso: string, termDays: number) {
     recourseDate: addDays(dueDate, TERMS.graceDays + 1), // SME must cover the balance
   };
 }
+
+export type Phase = "active" | "late" | "recourse" | "paid";
+
+export interface Snapshot {
+  dayOffset: number; // days since approval on the simulated date
+  phase: Phase;
+  daysToDue: number; // > 0 before due date, 0 on due date, negative after
+  daysPastDue: number; // 0 until the due date has passed
+  daysUntilRecourse: number; // days until recourse starts (day 31 past due)
+  lateFeeSoFarCents: number;
+  costSoFarCents: number;
+  /** Remainder the SME would receive if the client paid on the simulated date. */
+  remainderIfPaidTodayCents: number;
+  /** What it takes to close the advance on the simulated date (advance + costs so far). */
+  balanceTodayCents: number;
+  /** Set when phase is "paid": the final settlement. */
+  settlement?: Settlement;
+  paidOnDay?: number;
+}
+
+/**
+ * Where an invoice stands on a given day. `paidOnDay` is the day (counted from
+ * approval) the client paid Ábaco, if it has happened by `dayOffset`.
+ */
+export function snapshot(
+  invoiceUsd: number,
+  termDays: number,
+  dayOffset: number,
+  paidOnDay?: number,
+): Snapshot {
+  if (!Number.isInteger(dayOffset) || dayOffset < 0) throw new Error("invalid_day");
+  const q = quote(invoiceUsd, termDays);
+  const daysToDue = termDays - dayOffset;
+  const daysPastDue = Math.max(0, -daysToDue);
+  const daysUntilRecourse = termDays + TERMS.graceDays + 1 - dayOffset;
+
+  if (paidOnDay !== undefined && paidOnDay <= dayOffset) {
+    const settlement = settle(invoiceUsd, termDays, Math.max(0, paidOnDay - termDays));
+    return {
+      dayOffset,
+      phase: settlement.status === "recourse" ? "recourse" : "paid",
+      daysToDue,
+      daysPastDue,
+      daysUntilRecourse,
+      lateFeeSoFarCents: settlement.lateFeeCents,
+      costSoFarCents: settlement.totalCostCents,
+      remainderIfPaidTodayCents: settlement.remainderCents,
+      balanceTodayCents: 0,
+      settlement,
+      paidOnDay,
+    };
+  }
+
+  const s = settle(invoiceUsd, termDays, daysPastDue);
+  return {
+    dayOffset,
+    phase: s.status === "on_time" ? "active" : s.status,
+    daysToDue,
+    daysPastDue,
+    daysUntilRecourse,
+    lateFeeSoFarCents: s.lateFeeCents,
+    costSoFarCents: s.totalCostCents,
+    remainderIfPaidTodayCents: s.remainderCents,
+    balanceTodayCents: q.advanceCents + s.totalCostCents,
+  };
+}

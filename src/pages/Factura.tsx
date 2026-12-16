@@ -1,0 +1,270 @@
+import { useEffect, useMemo, useState } from "react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { addDays, quote, settle, snapshot, TERMS, type Phase } from "../lib/pricing.ts";
+import { INVOICES, SME_NAME, approvalDate, type MockInvoice } from "../lib/invoices.ts";
+import Money from "../components/Money.tsx";
+import { useLang, usd } from "../i18n.tsx";
+
+const phaseOf = (inv: MockInvoice) =>
+  snapshot(inv.amount, inv.termDays, inv.approvedDaysAgo, inv.paidOnDay).phase;
+
+export default function Factura() {
+  const { id } = useParams();
+  const inv = INVOICES.find((i) => i.id === id);
+  const { t } = useLang();
+  if (!inv) {
+    return (
+      <section className="page">
+        <h1>{t("inv.notFound")}</h1>
+        <InvoicePicker current="" />
+      </section>
+    );
+  }
+  return <InvoiceView key={inv.id} inv={inv} />;
+}
+
+function InvoiceView({ inv }: { inv: MockInvoice }) {
+  const { t, tf, date } = useLang();
+  const [params, setParams] = useSearchParams();
+  const maxDay = inv.termDays + TERMS.graceDays + 15;
+  const realDay = inv.approvedDaysAgo;
+  const [day, setDay] = useState(() => {
+    const fromUrl = Number(params.get("dia"));
+    return Number.isInteger(fromUrl) && params.has("dia") ? Math.min(maxDay, Math.max(0, fromUrl)) : realDay;
+  });
+
+  // Simulated day lives in the URL so a specific moment can be shared in the demo.
+  useEffect(() => {
+    setParams(
+      (prev) => {
+        if (day === realDay) prev.delete("dia");
+        else prev.set("dia", String(day));
+        return prev;
+      },
+      { replace: true },
+    );
+  }, [day, realDay, setParams]);
+
+  const approval = approvalDate(inv);
+  const dueDate = addDays(approval, inv.termDays);
+  const lastDay = addDays(approval, inv.termDays + TERMS.graceDays);
+  const recourseDate = addDays(approval, inv.termDays + TERMS.graceDays + 1);
+  const simDate = addDays(approval, day);
+
+  const q = useMemo(() => quote(inv.amount, inv.termDays), [inv]);
+  const s = useMemo(() => snapshot(inv.amount, inv.termDays, day, inv.paidOnDay), [inv, day]);
+  const dailyCents = Math.round(q.advanceCents * TERMS.lateDailyRate);
+  const atRecourse = settle(inv.amount, inv.termDays, TERMS.graceDays + 1);
+
+  // ---- Status message -------------------------------------------------------
+  let title: string;
+  let body: string;
+  if (s.phase === "paid") {
+    const paidDate = addDays(approval, inv.paidOnDay!);
+    title = tf("inv.paidTitle", { remainder: usd(s.settlement!.remainderCents) });
+    body =
+      s.settlement!.daysLate > 0
+        ? tf("inv.paidLateBody", { date: date(paidDate), days: s.settlement!.daysLate, cost: usd(s.costSoFarCents) })
+        : tf("inv.paidBody", { date: date(paidDate), cost: usd(s.costSoFarCents) });
+  } else if (s.phase === "recourse") {
+    title = t("inv.recourseTitle");
+    body = tf("inv.recourseBody", { owed: usd(s.balanceTodayCents), amount: usd(q.invoiceCents) });
+  } else if (s.phase === "late") {
+    title = tf("inv.lateTitle", { days: s.daysPastDue });
+    body = tf("inv.lateBody", {
+      daily: usd(dailyCents),
+      remainder: usd(s.remainderIfPaidTodayCents),
+      lastDay: date(lastDay),
+      recourse: date(recourseDate),
+      owed: usd(atRecourse.smeOwesCents),
+    });
+  } else if (s.daysToDue === 0) {
+    title = t("inv.dueToday");
+    body = tf("inv.dueTodayBody", { remainder: usd(s.remainderIfPaidTodayCents) });
+  } else {
+    title = s.daysToDue <= 7 ? t("inv.dueSoon") : t("inv.onTrack");
+    body = tf("inv.activeBody", {
+      days: s.daysToDue,
+      due: date(dueDate),
+      remainder: usd(s.remainderIfPaidTodayCents),
+    });
+  }
+
+  // ---- Upcoming milestones ----------------------------------------------------
+  const upcoming =
+    s.phase === "paid" || s.phase === "recourse"
+      ? []
+      : [
+          { d: inv.termDays, label: t("inv.mDue"), date: dueDate },
+          { d: inv.termDays + TERMS.graceDays, label: t("inv.mLastDay"), date: lastDay },
+          { d: inv.termDays + TERMS.graceDays + 1, label: t("inv.mRecourse"), date: recourseDate, danger: true },
+        ].filter((m) => m.d > day);
+
+  // ---- Timeline geometry ------------------------------------------------------
+  const pct = (d: number) => `${(Math.min(d, maxDay) / maxDay) * 100}%`;
+  const ticks = [
+    { d: 0, label: t("inv.mAdvance"), date: approval },
+    { d: inv.termDays, label: t("inv.mDue"), date: dueDate },
+    { d: inv.termDays + TERMS.graceDays + 1, label: t("inv.mRecourse"), date: recourseDate },
+  ];
+  const paidShown = inv.paidOnDay !== undefined && inv.paidOnDay <= day;
+
+  return (
+    <section className="page invoice">
+      <InvoicePicker current={inv.id} />
+
+      <div className="inv-head">
+        <div>
+          <p className="muted small">{t("inv.title")} {inv.id}</p>
+          <h1>{inv.client}</h1>
+        </div>
+        <dl className="inv-facts">
+          <div><dt>{t("inv.amount")}</dt><dd><Money cents={q.invoiceCents} /></dd></div>
+          <div><dt>{t("inv.term")}</dt><dd>{inv.termDays} {t("sim.days")}</dd></div>
+        </dl>
+      </div>
+
+      <div className={`status-card ${statusTone(s.phase, s.daysToDue)}`}>
+        <span className="status-pill">{t(`inv.st.${s.phase}` as const)}</span>
+        <h2>{title}</h2>
+        <p>{body}</p>
+      </div>
+
+      {/* Timeline */}
+      <div className="card timeline-card">
+        <h3>{t("inv.timeline")}</h3>
+        <div className="timeline">
+          <div className="seg seg-term" style={{ left: 0, width: pct(inv.termDays) }} />
+          <div
+            className="seg seg-grace"
+            style={{ left: pct(inv.termDays), width: `calc(${pct(inv.termDays + TERMS.graceDays + 1)} - ${pct(inv.termDays)})` }}
+          />
+          <div
+            className="seg seg-recourse"
+            style={{ left: pct(inv.termDays + TERMS.graceDays + 1), right: 0 }}
+          />
+          {ticks.map((tk) => (
+            <div key={tk.d} className="tick" style={{ left: pct(tk.d) }} />
+          ))}
+          {paidShown && (
+            <div className="paid-marker" style={{ left: pct(inv.paidOnDay!) }} title={t("inv.mPaid")} />
+          )}
+          <div className="today" style={{ left: pct(day) }}>
+            <span>{t("inv.today")}</span>
+          </div>
+        </div>
+        <div className="tick-labels">
+          {ticks.map((tk, i) => (
+            <div key={tk.d} className={`tick-label tl-${i}`} style={{ left: pct(tk.d) }}>
+              <strong>{tk.label}</strong>
+              <span>{date(tk.date)}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="sim-control">
+          <span className="demo-tag">{t("inv.demo")}</span>
+          <label htmlFor="sim-day" className="field-label">
+            {t("inv.simulate")}: <strong>{date(simDate)}</strong>{" "}
+            <span className="muted">({tf("inv.simDay", { day })})</span>
+          </label>
+          <input
+            id="sim-day"
+            type="range"
+            min={0}
+            max={maxDay}
+            value={day}
+            onChange={(e) => setDay(Number(e.target.value))}
+          />
+          {day !== realDay && (
+            <button type="button" className="link-btn" onClick={() => setDay(realDay)}>
+              {t("inv.reset")}
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="inv-grid">
+        {/* Money */}
+        <div className="card inv-money">
+          <h3>{t("inv.money")}</h3>
+          <dl className="breakdown">
+            <div><dt>{tf("inv.received", { date: date(approval) })}</dt><dd><Money cents={q.advanceCents} /></dd></div>
+            <div><dt>{t("sim.interest")} ({inv.termDays} {t("sim.days")})</dt><dd><Money cents={q.interestCents} /></dd></div>
+            <div><dt>{t("sim.fee")}</dt><dd><Money cents={q.feeCents} /></dd></div>
+            {s.lateFeeSoFarCents > 0 && (
+              <div className="warn"><dt>{t("inv.lateFees")}</dt><dd><Money cents={s.lateFeeSoFarCents} /></dd></div>
+            )}
+            <div className="total"><dt>{t("inv.costsSoFar")}</dt><dd><Money cents={s.costSoFarCents} /></dd></div>
+            {s.phase === "paid" && (
+              <div className="total good"><dt>{t("inv.remainderPaid")}</dt><dd><Money cents={s.settlement!.remainderCents} /></dd></div>
+            )}
+            {(s.phase === "active" || s.phase === "late") && (
+              <div className="total good"><dt>{t("inv.ifPaidToday")}</dt><dd><Money cents={s.remainderIfPaidTodayCents} /></dd></div>
+            )}
+            {s.phase === "recourse" && (
+              <div className="total bad"><dt>{t("inv.youOwe")}</dt><dd><Money cents={s.balanceTodayCents} /></dd></div>
+            )}
+          </dl>
+        </div>
+
+        {/* Next */}
+        <div className="card inv-next">
+          <h3>{t("inv.next")}</h3>
+          {upcoming.length === 0 ? (
+            <p className="muted">{s.phase === "paid" ? t("inv.nothingNext") : t("inv.recourseNext")}</p>
+          ) : (
+            <ul className="next-list">
+              {upcoming.map((m) => (
+                <li key={m.d} className={m.danger ? "danger" : ""}>
+                  <strong>{m.label}</strong>
+                  <span>
+                    {date(m.date)} · {tf("inv.inDays", { days: m.d - day })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {s.phase === "late" && (
+            <div className="settle">
+              <span className="proposal-tag">{t("inv.proposal")}</span>
+              <h4>{t("inv.settleTitle")}</h4>
+              <p>{tf("inv.settleBody", { balance: usd(s.balanceTodayCents), amount: usd(q.invoiceCents) })}</p>
+              <p className="small muted">
+                {tf("inv.settleSaves", { saves: usd(atRecourse.smeOwesCents - s.balanceTodayCents) })}
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function statusTone(phase: Phase, daysToDue: number) {
+  if (phase === "paid") return "tone-good";
+  if (phase === "recourse") return "tone-bad";
+  if (phase === "late") return "tone-warn";
+  return daysToDue <= 7 ? "tone-soon" : "tone-ok";
+}
+
+function InvoicePicker({ current }: { current: string }) {
+  const { t, tf } = useLang();
+  return (
+    <div className="picker">
+      <span className="muted small">{tf("inv.others", { sme: SME_NAME })}</span>
+      <div className="picker-chips">
+        {INVOICES.map((i) => {
+          const ph = phaseOf(i);
+          return (
+            <Link key={i.id} to={`/factura/${i.id}`} className={`chip ${i.id === current ? "active" : ""}`}>
+              <span className={`dot dot-${ph}`} />
+              {i.id} · {t(`inv.st.${ph}` as const)}
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
