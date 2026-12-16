@@ -7,17 +7,17 @@ const nav: { to: string; key: Key }[] = [
   { to: "/solicitud", key: "nav.request" },
   { to: "/factura/INV-1042", key: "nav.invoice" },
   { to: "/agente", key: "nav.agents" },
-  { to: "/caso", key: "nav.case" },
+  { to: "/supuestos", key: "nav.case" },
 ];
 
 export default function Layout() {
   const { lang, setLang, t } = useLang();
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const section = (to: string) => "/" + to.split("/")[1];
   // New page starts at the top (query-string changes like the slider do not scroll).
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    if (!hash) window.scrollTo(0, 0); // a #anchor is handled by the page itself
+  }, [pathname, hash]);
   const langs: Lang[] = ["es", "en"];
   return (
     <>

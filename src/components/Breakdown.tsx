@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { quote, settle, TERMS } from "../lib/pricing.ts";
 import { useLang } from "../i18n.tsx";
 import Money from "./Money.tsx";
+import Assume from "./Assume.tsx";
 
 /** Cost breakdown for an invoice, paid on time. Shared by the calculator and the request flow. */
 export function Breakdown({ amount, term }: { amount: number; term: number }) {
@@ -9,10 +10,10 @@ export function Breakdown({ amount, term }: { amount: number; term: number }) {
   const q = useMemo(() => quote(amount, term), [amount, term]);
   return (
     <dl className="breakdown">
-      <div><dt>{t("sim.interest")} ({term} {t("sim.days")})</dt><dd><Money cents={q.interestCents} /></dd></div>
-      <div><dt>{t("sim.fee")}</dt><dd><Money cents={q.feeCents} /></dd></div>
-      <div className="total"><dt>{t("sim.cost")}</dt><dd><Money cents={q.costOnTimeCents} /></dd></div>
-      <div><dt>{t("sim.remainder")}</dt><dd><Money cents={q.remainderOnTimeCents} /></dd></div>
+      <div><dt>{t("sim.interest")} ({term} {t("sim.days")})<Assume id="A1" /></dt><dd><Money cents={q.interestCents} /></dd></div>
+      <div><dt>{t("sim.fee")}<Assume id="A2" /></dt><dd><Money cents={q.feeCents} /></dd></div>
+      <div className="total"><dt>{t("sim.cost")}<Assume id="A6" /></dt><dd><Money cents={q.costOnTimeCents} /></dd></div>
+      <div><dt>{t("sim.remainder")}<Assume id="A7" /></dt><dd><Money cents={q.remainderOnTimeCents} /></dd></div>
       <div className="total"><dt>{t("sim.total")}</dt><dd><Money cents={q.totalReceivedOnTimeCents} /></dd></div>
     </dl>
   );
@@ -26,7 +27,7 @@ export function LateTable({ amount, term }: { amount: number; term: number }) {
   const dailyLateCents = Math.round(q.advanceCents * TERMS.lateDailyRate);
   return (
     <>
-      <h3>{t("sim.lateTitle")}</h3>
+      <h3>{t("sim.lateTitle")}<Assume id="A4" /></h3>
       <p className="small daily">
         {t("sim.perDayA")} <strong><Money cents={dailyLateCents} /></strong> {t("sim.perDayB")}
       </p>
@@ -65,7 +66,7 @@ export function LateTable({ amount, term }: { amount: number; term: number }) {
           ))}
         </tbody>
       </table>
-      <p className="small muted recourse-note">{t("sim.recourseNote")}</p>
+      <p className="small muted recourse-note">{t("sim.recourseNote")}<Assume id="A5" /></p>
     </>
   );
 }

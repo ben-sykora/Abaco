@@ -22,7 +22,7 @@ const dict = {
     "nav.request": "Solicitar adelanto",
     "nav.invoice": "Mi factura",
     "nav.agents": "Agentes",
-    "nav.case": "El caso",
+    "nav.case": "Supuestos",
     "footer":
       "Prototipo creado por Ben Sykora como parte de un proceso de entrevista. No está afiliado a Ábaco ni es una oferta de financiamiento. Datos y condiciones ficticios del caso.",
 
@@ -36,6 +36,8 @@ const dict = {
     "home.s2.body": "El desglose completo de esta factura antes de confirmar.",
     "home.s3.title": "Mientras esperas el pago",
     "home.s3.body": "Estado, próximas fechas y qué pasa si se atrasa, siempre visible.",
+    "home.assumptions": "Supuestos y preguntas abiertas para el equipo de Ábaco",
+    "home.agents": "Herramienta para agentes de soporte",
 
     "sim.title": "Simulador de",
     "sim.accent": "adelanto",
@@ -170,7 +172,7 @@ const dict = {
     "nav.request": "Request an advance",
     "nav.invoice": "My invoice",
     "nav.agents": "Agents",
-    "nav.case": "The case",
+    "nav.case": "Assumptions",
     "footer":
       "Prototype by Ben Sykora for an interview case. Not affiliated with Ábaco and not a financing offer. Fictitious terms from the case.",
 
@@ -184,6 +186,8 @@ const dict = {
     "home.s2.body": "The full breakdown for this invoice before you confirm.",
     "home.s3.title": "While you wait to be paid",
     "home.s3.body": "Status, upcoming dates, and what happens if payment is late, always visible.",
+    "home.assumptions": "Assumptions and open questions for the Ábaco team",
+    "home.agents": "Tool for support agents",
 
     "sim.title": "Advance",
     "sim.accent": "calculator",

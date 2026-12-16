@@ -24,6 +24,10 @@ export default function Home() {
           </Link>
         ))}
       </div>
+      <div className="home-more">
+        <Link to="/supuestos" className="link-btn">{t("home.assumptions")} →</Link>
+        <Link to="/agente" className="link-btn">{t("home.agents")} →</Link>
+      </div>
     </section>
   );
 }

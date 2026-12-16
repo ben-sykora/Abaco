@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { addDays, quote, settle, snapshot, TERMS, type Phase } from "../lib/pricing.ts";
 import { INVOICES, SME_NAME, approvalDate, type MockInvoice } from "../lib/invoices.ts";
 import Money from "../components/Money.tsx";
+import Assume from "../components/Assume.tsx";
 import { useLang, usd } from "../i18n.tsx";
 
 const phaseOf = (inv: MockInvoice) =>
@@ -204,7 +205,7 @@ function InvoiceView({ inv }: { inv: MockInvoice }) {
           <h3>{t("inv.money")}</h3>
           <dl className="breakdown">
             <div><dt>{tf("inv.received", { date: date(approval) })}</dt><dd><Money cents={q.advanceCents} /></dd></div>
-            <div><dt>{t("sim.interest")} ({inv.termDays} {t("sim.days")})</dt><dd><Money cents={q.interestCents} /></dd></div>
+            <div><dt>{t("sim.interest")} ({inv.termDays} {t("sim.days")})<Assume id="A3" /></dt><dd><Money cents={q.interestCents} /></dd></div>
             <div><dt>{t("sim.fee")}</dt><dd><Money cents={q.feeCents} /></dd></div>
             {s.lateFeeSoFarCents > 0 && (
               <div className="warn"><dt>{t("inv.lateFees")}</dt><dd><Money cents={s.lateFeeSoFarCents} /></dd></div>
@@ -214,7 +215,7 @@ function InvoiceView({ inv }: { inv: MockInvoice }) {
               <div className="total good"><dt>{t("inv.remainderPaid")}</dt><dd><Money cents={s.settlement!.remainderCents} /></dd></div>
             )}
             {(s.phase === "active" || s.phase === "late") && (
-              <div className="total good"><dt>{t("inv.ifPaidToday")}</dt><dd><Money cents={s.remainderIfPaidTodayCents} /></dd></div>
+              <div className="total good"><dt>{t("inv.ifPaidToday")}<Assume id="A7" /></dt><dd><Money cents={s.remainderIfPaidTodayCents} /></dd></div>
             )}
             {s.phase === "recourse" && (
               <div className="total bad"><dt>{t("inv.youOwe")}</dt><dd><Money cents={s.balanceTodayCents} /></dd></div>
@@ -231,7 +232,10 @@ function InvoiceView({ inv }: { inv: MockInvoice }) {
             <ul className="next-list">
               {upcoming.map((m) => (
                 <li key={m.d} className={m.danger ? "danger" : ""}>
-                  <strong>{m.label}</strong>
+                  <strong>
+                    {m.label}
+                    {m.danger && <Assume id="A5" />}
+                  </strong>
                   <span>
                     {date(m.date)} · {tf("inv.inDays", { days: m.d - day })}
                   </span>
