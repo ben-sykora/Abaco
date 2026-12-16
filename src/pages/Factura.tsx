@@ -27,7 +27,8 @@ export default function Factura() {
 function InvoiceView({ inv }: { inv: MockInvoice }) {
   const { t, tf, date } = useLang();
   const [params, setParams] = useSearchParams();
-  const maxDay = inv.termDays + TERMS.graceDays + 15;
+  // The demo stops at the first day of recourse: past that, nothing changes.
+  const maxDay = inv.termDays + TERMS.graceDays + 1;
   const realDay = inv.approvedDaysAgo;
   // A paid invoice is closed: nothing left to simulate.
   const closed = inv.paidOnDay !== undefined && inv.paidOnDay <= realDay;

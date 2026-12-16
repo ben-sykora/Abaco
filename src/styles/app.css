@@ -216,3 +216,5 @@ a { color: inherit; text-decoration: none; }
   .review-timeline .rt-date { grid-column: 1 / -1; }
   .confirm-row { flex-direction: column-reverse; }
 }
+.tick-label.tl-2 { transform: translateX(-100%); text-align: right; }
+.seg-grace { border-radius: 0 7px 7px 0; }
