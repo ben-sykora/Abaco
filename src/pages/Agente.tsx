@@ -154,10 +154,6 @@ export default function Agente() {
             {t("ag.preview")}
           </a>
 
-          <div className="rule">
-            <strong>{t("ag.ruleTitle")}</strong>
-            <p className="small">{t("ag.rule")}</p>
-          </div>
         </div>
       </div>
     </section>
