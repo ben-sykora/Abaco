@@ -10,7 +10,8 @@ const phaseOf = (inv: MockInvoice) =>
 
 export default function Factura() {
   const { id } = useParams();
-  const inv = INVOICES.find((i) => i.id === id);
+  const [params] = useSearchParams();
+  const inv = id === "NUEVA" ? fromRequest(params) : INVOICES.find((i) => i.id === id);
   const { t } = useLang();
   if (!inv) {
     return (
@@ -114,7 +115,14 @@ function InvoiceView({ inv }: { inv: MockInvoice }) {
 
   return (
     <section className="page invoice">
-      <InvoicePicker current={inv.id} />
+      {params.get("nueva") === "1" ? (
+        <div className="new-banner">
+          <strong>{tf("inv.newBanner", { amount: usd(q.advanceCents) })}</strong>
+          <span>{t("inv.newNote")}</span>
+        </div>
+      ) : (
+        <InvoicePicker current={inv.id} />
+      )}
 
       <div className="inv-head">
         <div>
@@ -245,6 +253,15 @@ function InvoiceView({ inv }: { inv: MockInvoice }) {
       </div>
     </section>
   );
+}
+
+/** An invoice just approved in the request flow, rebuilt from the URL (no backend in the prototype). */
+function fromRequest(p: URLSearchParams): MockInvoice | undefined {
+  const amount = Math.round(Number(p.get("monto")));
+  const termDays = Math.round(Number(p.get("plazo")));
+  const client = p.get("cliente")?.trim();
+  if (!client || !(amount > 0) || termDays < TERMS.minTermDays || termDays > TERMS.maxTermDays) return undefined;
+  return { id: p.get("num") || "NUEVA", client, amount, termDays, approvedDaysAgo: 0 };
 }
 
 function statusTone(phase: Phase, daysToDue: number) {

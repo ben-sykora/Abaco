@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useLang, type Key, type Lang } from "../i18n.tsx";
 
@@ -13,6 +14,10 @@ export default function Layout() {
   const { lang, setLang, t } = useLang();
   const { pathname } = useLocation();
   const section = (to: string) => "/" + to.split("/")[1];
+  // New page starts at the top (query-string changes like the slider do not scroll).
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
   const langs: Lang[] = ["es", "en"];
   return (
     <>

@@ -8,6 +8,7 @@ import Home from "./pages/Home.tsx";
 import Simulador from "./pages/Simulador.tsx";
 import Placeholder from "./pages/Placeholder.tsx";
 import Factura from "./pages/Factura.tsx";
+import Solicitud from "./pages/Solicitud.tsx";
 import { LangProvider } from "./i18n.tsx";
 
 createRoot(document.getElementById("root")!).render(
@@ -18,7 +19,7 @@ createRoot(document.getElementById("root")!).render(
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="simulador" element={<Simulador />} />
-          <Route path="solicitud" element={<Placeholder titleKey="nav.request" />} />
+          <Route path="solicitud" element={<Solicitud />} />
           <Route path="factura/:id" element={<Factura />} />
           <Route path="agente" element={<Placeholder titleKey="nav.agents" />} />
           <Route path="caso" element={<Placeholder titleKey="nav.case" />} />

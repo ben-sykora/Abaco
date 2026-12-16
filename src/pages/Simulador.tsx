@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { quote, settle, TERMS } from "../lib/pricing.ts";
+import { quote, TERMS } from "../lib/pricing.ts";
+import { Breakdown, LateTable } from "../components/Breakdown.tsx";
 import Money from "../components/Money.tsx";
 import { useLang } from "../i18n.tsx";
 import AmountInput from "../components/AmountInput.tsx";
@@ -31,12 +32,6 @@ export default function Simulador() {
 
   const valid = amount > 0;
   const q = useMemo(() => (valid ? quote(amount, term) : null), [amount, term, valid]);
-  const late = useMemo(
-    () => (valid ? [0, 10, 20, 30, 31].map((d) => settle(amount, term, d)) : []),
-    [amount, term, valid],
-  );
-
-  const dailyLateCents = q ? Math.round(q.advanceCents * TERMS.lateDailyRate) : 0;
 
   return (
     <section className="page sim">
@@ -84,54 +79,8 @@ export default function Simulador() {
           <p className="big"><Money cents={q.advanceCents} /></p>
           <p className="muted small">{t("sim.todayNote")}</p>
 
-          <dl className="breakdown">
-            <div><dt>{t("sim.interest")} ({term} {t("sim.days")})</dt><dd><Money cents={q.interestCents} /></dd></div>
-            <div><dt>{t("sim.fee")}</dt><dd><Money cents={q.feeCents} /></dd></div>
-            <div className="total"><dt>{t("sim.cost")}</dt><dd><Money cents={q.costOnTimeCents} /></dd></div>
-            <div><dt>{t("sim.remainder")}</dt><dd><Money cents={q.remainderOnTimeCents} /></dd></div>
-            <div className="total"><dt>{t("sim.total")}</dt><dd><Money cents={q.totalReceivedOnTimeCents} /></dd></div>
-          </dl>
-
-          <h3>{t("sim.lateTitle")}</h3>
-          <p className="small daily">
-            {t("sim.perDayA")} <strong><Money cents={dailyLateCents} /></strong> {t("sim.perDayB")}
-          </p>
-          <table className="late-table">
-            <thead>
-              <tr>
-                <th>{t("sim.colDays")}</th>
-                <th className="col-fee">{t("sim.colFee")}</th>
-                <th>{t("sim.colCost")}</th>
-                <th>{t("sim.colReceive")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {late.map((s) => (
-                <tr key={s.daysLate} className={s.status}>
-                  <td>
-                    {s.status === "on_time"
-                      ? t("sim.onTime")
-                      : s.status === "recourse"
-                        ? `${TERMS.graceDays + 1}+`
-                        : s.daysLate}
-                    <span className="fee-inline">
-                      {t("sim.colFee")}: <Money cents={s.lateFeeCents} />
-                    </span>
-                  </td>
-                  <td className="col-fee"><Money cents={s.lateFeeCents} /></td>
-                  <td><Money cents={s.totalCostCents} /></td>
-                  <td>
-                    {s.status === "recourse" ? (
-                      <><span className="owe-label">{t("sim.youOwe")}</span><Money cents={s.smeOwesCents} /></>
-                    ) : (
-                      <Money cents={s.remainderCents} />
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="small muted recourse-note">{t("sim.recourseNote")}</p>
+          <Breakdown amount={amount} term={term} />
+          <LateTable amount={amount} term={term} />
         </div>
       )}
     </section>
