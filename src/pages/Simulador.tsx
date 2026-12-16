@@ -3,6 +3,8 @@ import { useSearchParams } from "react-router-dom";
 import { quote, settle, TERMS } from "../lib/pricing.ts";
 import Money from "../components/Money.tsx";
 import { useLang } from "../i18n.tsx";
+import AmountInput from "../components/AmountInput.tsx";
+import TermInput from "../components/TermInput.tsx";
 
 const PRESETS = [30, 60, 90, 120];
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
@@ -10,7 +12,7 @@ const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n
 export default function Simulador() {
   const { t } = useLang();
   const [params, setParams] = useSearchParams();
-  const [amount, setAmount] = useState(() => Number(params.get("monto")) || 10_000);
+  const [amount, setAmount] = useState(() => Math.round(Number(params.get("monto"))) || 10_000);
   const [term, setTerm] = useState(() =>
     clamp(Math.round(Number(params.get("plazo")) || 60), TERMS.minTermDays, TERMS.maxTermDays),
   );
@@ -44,15 +46,7 @@ export default function Simulador() {
 
         <div className="panel">
           <label className="field-label" htmlFor="monto">{t("sim.amount")}</label>
-          <input
-            id="monto"
-            className="input"
-            type="number"
-            min={1}
-            step={100}
-            value={amount || ""}
-            onChange={(e) => setAmount(Number(e.target.value))}
-          />
+          <AmountInput id="monto" value={amount} onChange={setAmount} />
         </div>
 
         <div className="panel">
@@ -71,16 +65,13 @@ export default function Simulador() {
             ))}
           </div>
           <label className="field-label" htmlFor="plazo">{t("sim.customTerm")}</label>
-          <input
+          <TermInput
             id="plazo"
-            className="input"
-            type="number"
+            value={term}
             min={TERMS.minTermDays}
             max={TERMS.maxTermDays}
-            value={term}
-            onChange={(e) =>
-              setTerm(clamp(Math.round(Number(e.target.value)), TERMS.minTermDays, TERMS.maxTermDays))
-            }
+            onChange={setTerm}
+            rangeHint={t("sim.termHint")}
           />
         </div>
       </div>

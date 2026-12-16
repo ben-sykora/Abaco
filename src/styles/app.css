@@ -62,3 +62,9 @@ a { color: inherit; text-decoration: none; }
   .main-nav { display: none; }
   .hero h1 { font-size: 34px; }
 }
+
+.amount-input { position: relative; }
+.amount-input .prefix { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.amount-input .input { padding-left: 26px; font-variant-numeric: tabular-nums; }
+.input.invalid { border-color: var(--danger); }
+.field-hint { color: var(--danger); font-size: 13px; margin: 6px 0 0; }
