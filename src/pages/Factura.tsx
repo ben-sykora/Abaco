@@ -28,7 +28,10 @@ function InvoiceView({ inv }: { inv: MockInvoice }) {
   const [params, setParams] = useSearchParams();
   const maxDay = inv.termDays + TERMS.graceDays + 15;
   const realDay = inv.approvedDaysAgo;
+  // A paid invoice is closed: nothing left to simulate.
+  const closed = inv.paidOnDay !== undefined && inv.paidOnDay <= realDay;
   const [day, setDay] = useState(() => {
+    if (closed) return realDay;
     const fromUrl = Number(params.get("dia"));
     return Number.isInteger(fromUrl) && params.has("dia") ? Math.min(maxDay, Math.max(0, fromUrl)) : realDay;
   });
@@ -162,6 +165,7 @@ function InvoiceView({ inv }: { inv: MockInvoice }) {
           ))}
         </div>
 
+        {!closed && (
         <div className="sim-control">
           <span className="demo-tag">{t("inv.demo")}</span>
           <label htmlFor="sim-day" className="field-label">
@@ -182,6 +186,7 @@ function InvoiceView({ inv }: { inv: MockInvoice }) {
             </button>
           )}
         </div>
+        )}
       </div>
 
       <div className="inv-grid">
