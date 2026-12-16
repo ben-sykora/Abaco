@@ -32,7 +32,7 @@ export default function Simulador() {
   const valid = amount > 0;
   const q = useMemo(() => (valid ? quote(amount, term) : null), [amount, term, valid]);
   const late = useMemo(
-    () => (valid ? [10, 20, 29, 30].map((d) => settle(amount, term, d)) : []),
+    () => (valid ? [10, 20, 30, 31].map((d) => settle(amount, term, d)) : []),
     [amount, term, valid],
   );
 

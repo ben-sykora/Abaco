@@ -15,7 +15,7 @@ export const TERMS = {
   daysPerMonth: 30, // A1
   feeRate: 0.01, // 1% of invoice value
   lateDailyRate: 0.001, // 0.1% per day on the advanced amount
-  graceDays: 30, // after 30 days late the SME covers the balance
+  graceDays: 30, // "after 30 days of delay the SME covers the balance": day 31 onward
   minTermDays: 30,
   maxTermDays: 120,
 } as const;
@@ -43,8 +43,13 @@ export const ASSUMPTIONS = [
   },
   {
     id: "A5",
-    text: "On day 30 past due, the SME repays the advance plus all costs accrued so far. Late fees stop accruing at that point, and the SME keeps the right to collect the full invoice from its client.",
+    text: "'After 30 days of delay' means recourse starts on day 31 past due. Day 30 is still an ordinary late day. On recourse the SME repays the advance plus all costs (with late fees capped at 30 days), and keeps the right to collect the full invoice from its client.",
     question: "What exactly does 'the SME covers the balance' include, and do late fees keep accruing after day 30?",
+  },
+  {
+    id: "A7",
+    text: "The client pays the invoice to Ábaco directly. The SME only pays Ábaco if the client is more than 30 days late.",
+    question: "Does the client pay Ábaco or the SME? (Ábaco's live simulator has the SME repaying principal plus interest.)",
   },
   {
     id: "A6",
@@ -131,7 +136,7 @@ export function settle(invoiceUsd: number, termDays: number, daysLate: number): 
   const q = quote(invoiceUsd, termDays);
 
   const status: Status =
-    daysLate === 0 ? "on_time" : daysLate < TERMS.graceDays ? "late" : "recourse";
+    daysLate === 0 ? "on_time" : daysLate <= TERMS.graceDays ? "late" : "recourse";
   const chargedLateDays = Math.min(daysLate, TERMS.graceDays); // A4, A5
   const lateFeeCents = round(q.advanceCents * TERMS.lateDailyRate * chargedLateDays);
   const totalCostCents = q.costOnTimeCents + lateFeeCents;
@@ -173,6 +178,7 @@ export function milestones(approvalIso: string, termDays: number) {
   return {
     advancePaid: approvalIso,
     dueDate, // client pays; SME receives the remainder
-    recourseDate: addDays(dueDate, TERMS.graceDays), // SME must cover the balance
+    lastDayClientCanPay: addDays(dueDate, TERMS.graceDays), // still "late", remainder still paid
+    recourseDate: addDays(dueDate, TERMS.graceDays + 1), // SME must cover the balance
   };
 }

@@ -53,15 +53,24 @@ test("client pays 10 days late", () => {
   assert.equal(s.smeOwesCents, 0);
 });
 
-test("client pays 29 days late (last day before recourse)", () => {
+test("client pays 29 days late", () => {
   const s = settle(10_000, 60, 29);
   assert.equal(s.status, "late");
   assert.equal(usd(s.lateFeeCents), 246.5);
   assert.equal(usd(s.remainderCents), 728.5);
 });
 
-test("30 days late triggers recourse", () => {
+test("30 days late is still a normal late payment ('after 30 days' = day 31)", () => {
   const s = settle(10_000, 60, 30);
+  assert.equal(s.status, "late");
+  assert.equal(usd(s.lateFeeCents), 255);
+  assert.equal(usd(s.totalCostCents), 780);
+  assert.equal(usd(s.remainderCents), 720); // 1,500 - 780
+  assert.equal(s.smeOwesCents, 0);
+});
+
+test("31 days late triggers recourse", () => {
+  const s = settle(10_000, 60, 31);
   assert.equal(s.status, "recourse");
   assert.equal(usd(s.lateFeeCents), 255);
   assert.equal(usd(s.totalCostCents), 780);
@@ -71,19 +80,20 @@ test("30 days late triggers recourse", () => {
 
 test("late fees stop at day 30 (A5)", () => {
   assert.equal(settle(10_000, 60, 45).lateFeeCents, settle(10_000, 60, 30).lateFeeCents);
+  assert.equal(usd(settle(10_000, 60, 45).smeOwesCents), 9_280);
 });
 
 test("worst case before recourse still leaves a positive remainder", () => {
-  const s = settle(10_000, 120, 29);
-  assert.equal(usd(s.totalCostCents), 1_196.5); // 950 + 246.50
-  assert.equal(usd(s.remainderCents), 303.5);
+  const s = settle(10_000, 120, 30);
+  assert.equal(usd(s.totalCostCents), 1_205); // 950 + 255
+  assert.equal(usd(s.remainderCents), 295);
 });
 
 test("invariant: advance + remainder + cost = invoice, remainder >= 0", () => {
   for (let i = 0; i < 20_000; i++) {
     const amount = Math.round((500 + Math.random() * 499_500) * 100) / 100;
     const term = 30 + Math.floor(Math.random() * 91);
-    const late = Math.floor(Math.random() * 30);
+    const late = Math.floor(Math.random() * 31); // 0..30, all before recourse
     const s = settle(amount, term, late);
     assert.equal(s.advanceCents + s.remainderCents + s.totalCostCents, s.invoiceCents);
     assert.ok(s.remainderCents >= 0);
@@ -101,7 +111,8 @@ test("term validation", () => {
 test("milestones across a month and year boundary", () => {
   const m = milestones("2026-12-15", 60);
   assert.equal(m.dueDate, "2027-02-13");
-  assert.equal(m.recourseDate, "2027-03-15");
+  assert.equal(m.lastDayClientCanPay, "2027-03-15");
+  assert.equal(m.recourseDate, "2027-03-16");
   assert.equal(daysBetween("2026-12-15", m.dueDate), 60);
 });
 
