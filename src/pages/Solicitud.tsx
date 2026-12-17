@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { addDays, daysBetween, quote, TERMS } from "../lib/pricing.ts";
+import { addDays, daysBetween, milestones, quote, TERMS } from "../lib/pricing.ts";
 import { INVOICES, SME_NAME, todayIso } from "../lib/invoices.ts";
 import { useLang } from "../i18n.tsx";
 import AmountInput from "../components/AmountInput.tsx";
@@ -43,6 +43,7 @@ export default function Solicitud() {
   // The preview only needs amount and term, not the client name.
   const priceable = !errors.amount && !errors.due;
   const q = useMemo(() => (priceable ? quote(amount, term) : null), [priceable, amount, term]);
+  const m = priceable ? milestones(today, term) : null;
   const clients = [...new Set(INVOICES.map((i) => i.client))];
 
   const confirm = () => {
@@ -162,12 +163,12 @@ export default function Solicitud() {
                 <span className="rt-amt good"><Money cents={q.advanceCents} /></span>
               </li>
               <li>
-                <span className="rt-date">{date(due)}</span>
+                <span className="rt-date">{date(m!.dueDate)}</span>
                 <span className="rt-what">{t("req.rtRemainder")}</span>
                 <span className="rt-amt good"><Money cents={q.remainderOnTimeCents} /></span>
               </li>
               <li className="danger">
-                <span className="rt-date">{date(addDays(due, TERMS.graceDays + 1))}</span>
+                <span className="rt-date">{date(m!.recourseDate)}</span>
                 <span className="rt-what">{t("req.rtRecourse")}</span>
                 <span className="rt-amt"></span>
               </li>
@@ -186,7 +187,7 @@ export default function Solicitud() {
               <span>
                 {t("req.ack")}
                 <strong><Money cents={q.costOnTimeCents} /></strong>
-                {tf("req.ack2", { date: date(addDays(due, TERMS.graceDays)) })}
+                {tf("req.ack2", { date: date(m!.lastDayClientCanPay) })}
               </span>
             </label>
             <div className="confirm-row">

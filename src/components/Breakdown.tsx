@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { quote, settle, TERMS } from "../lib/pricing.ts";
+import { quote, settle, LAST_LATE_DAY, RECOURSE_DAY_LATE } from "../lib/pricing.ts";
 import { useLang } from "../i18n.tsx";
 import Money from "./Money.tsx";
 import Assume from "./Assume.tsx";
@@ -23,13 +23,15 @@ export function Breakdown({ amount, term }: { amount: number; term: number }) {
 export function LateTable({ amount, term }: { amount: number; term: number }) {
   const { t } = useLang();
   const q = useMemo(() => quote(amount, term), [amount, term]);
-  const rows = useMemo(() => [0, 10, 20, 30, 31].map((d) => settle(amount, term, d)), [amount, term]);
-  const dailyLateCents = Math.round(q.advanceCents * TERMS.lateDailyRate);
+  const rows = useMemo(
+    () => [0, 10, 20, LAST_LATE_DAY, RECOURSE_DAY_LATE].map((d) => settle(amount, term, d)),
+    [amount, term],
+  );
   return (
     <>
       <h3>{t("sim.lateTitle")}<Assume id="A4" /></h3>
       <p className="small daily">
-        {t("sim.perDayA")} <strong><Money cents={dailyLateCents} /></strong> {t("sim.perDayB")}
+        {t("sim.perDayA")} <strong><Money cents={q.dailyLateFeeCents} /></strong> {t("sim.perDayB")}
       </p>
       <table className="late-table">
         <thead>
@@ -47,7 +49,7 @@ export function LateTable({ amount, term }: { amount: number; term: number }) {
                 {s.status === "on_time"
                   ? t("sim.onTime")
                   : s.status === "recourse"
-                    ? `${TERMS.graceDays + 1}+`
+                    ? `${RECOURSE_DAY_LATE}+`
                     : s.daysLate}
                 <span className="fee-inline">
                   {t("sim.colFee")}: <Money cents={s.lateFeeCents} />

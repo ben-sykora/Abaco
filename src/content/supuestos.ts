@@ -90,7 +90,7 @@ const en: AssumptionsContent = {
     },
     {
       id: "A6",
-      title: "Each cost line is rounded to the cent, and the remainder is calculated from the rounded lines",
+      title: "Each cost is rounded to the cent, late fees are the daily fee times the days, and the remainder is calculated from the rounded amounts",
       question: "Which rounding rule do your statements use?",
       impact: "A difference of a cent or two, but the calculator and the statement must match exactly.",
       to: "/simulador?monto=12346&plazo=37",
@@ -190,7 +190,7 @@ const es: AssumptionsContent = {
     },
     {
       id: "A6",
-      title: "Cada costo se redondea al centavo, y el remanente se calcula con los montos redondeados",
+      title: "Cada costo se redondea al centavo, el cargo por atraso es el cargo diario por los días, y el remanente se calcula con los montos redondeados",
       question: "¿Qué regla de redondeo usan sus estados de cuenta?",
       impact: "Una diferencia de uno o dos centavos, pero el simulador y el estado de cuenta deben coincidir exactamente.",
       to: "/simulador?monto=12346&plazo=37",

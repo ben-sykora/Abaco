@@ -20,6 +20,11 @@ export const TERMS = {
   maxTermDays: 120,
 } as const;
 
+/** Last day late on which the client can still pay and the SME still receives a remainder (A5). */
+export const LAST_LATE_DAY = TERMS.graceDays;
+/** First day late on which the SME covers the balance: "after 30 days of delay" (A5). */
+export const RECOURSE_DAY_LATE = TERMS.graceDays + 1;
+
 export const ASSUMPTIONS = [
   {
     id: "A1",
@@ -53,7 +58,7 @@ export const ASSUMPTIONS = [
   },
   {
     id: "A6",
-    text: "Each cost line is rounded to the cent (half up); the remainder is computed from the rounded lines so the breakdown always adds up exactly.",
+    text: "Each cost line is rounded to the cent (half up); the late fee is the daily fee, rounded to the cent, times the days late; the remainder is computed from the rounded lines so the breakdown always adds up exactly.",
     question: "What rounding rule does Ábaco use on statements?",
   },
 ] as const;
@@ -75,6 +80,8 @@ export interface Quote {
   /** Cost as % of invoice and as simple annualized rate on the advance. */
   costPctOfInvoice: number;
   simpleAnnualRate: number;
+  /** Cost of each day the client pays late (0.1% of the advance). */
+  dailyLateFeeCents: number;
 }
 
 export interface Settlement extends Quote {
@@ -127,6 +134,7 @@ export function quote(invoiceUsd: number, termDays: number): Quote {
     totalReceivedOnTimeCents: advanceCents + remainderOnTimeCents,
     costPctOfInvoice: costOnTimeCents / invoiceCents,
     simpleAnnualRate: (costOnTimeCents / advanceCents) * (365 / termDays),
+    dailyLateFeeCents: round(advanceCents * TERMS.lateDailyRate),
   };
 }
 
@@ -136,9 +144,10 @@ export function settle(invoiceUsd: number, termDays: number, daysLate: number): 
   const q = quote(invoiceUsd, termDays);
 
   const status: Status =
-    daysLate === 0 ? "on_time" : daysLate <= TERMS.graceDays ? "late" : "recourse";
-  const chargedLateDays = Math.min(daysLate, TERMS.graceDays); // A4, A5
-  const lateFeeCents = round(q.advanceCents * TERMS.lateDailyRate * chargedLateDays);
+    daysLate === 0 ? "on_time" : daysLate < RECOURSE_DAY_LATE ? "late" : "recourse";
+  const chargedLateDays = Math.min(daysLate, LAST_LATE_DAY); // A4, A5
+  // Daily fee (rounded to the cent) x days, so "each day costs $X" always multiplies out exactly (A6).
+  const lateFeeCents = q.dailyLateFeeCents * chargedLateDays;
   const totalCostCents = q.costOnTimeCents + lateFeeCents;
   const reserveCents = q.invoiceCents - q.advanceCents;
 
@@ -174,12 +183,19 @@ export function daysBetween(fromIso: string, toIso: string): number {
 
 /** Key dates for the timeline: answers "when is it due" and "when is the cliff". */
 export function milestones(approvalIso: string, termDays: number) {
-  const dueDate = addDays(approvalIso, termDays);
+  const dueDay = termDays;
+  const lastPayDay = termDays + LAST_LATE_DAY;
+  const recourseDay = termDays + RECOURSE_DAY_LATE;
   return {
+    // Days counted from approval
+    dueDay,
+    lastPayDay,
+    recourseDay,
+    // Calendar dates
     advancePaid: approvalIso,
-    dueDate, // client pays; SME receives the remainder
-    lastDayClientCanPay: addDays(dueDate, TERMS.graceDays), // still "late", remainder still paid
-    recourseDate: addDays(dueDate, TERMS.graceDays + 1), // SME must cover the balance
+    dueDate: addDays(approvalIso, dueDay), // client pays; SME receives the remainder
+    lastDayClientCanPay: addDays(approvalIso, lastPayDay), // still "late", remainder still paid
+    recourseDate: addDays(approvalIso, recourseDay), // SME must cover the balance
   };
 }
 
@@ -216,7 +232,7 @@ export function snapshot(
   const q = quote(invoiceUsd, termDays);
   const daysToDue = termDays - dayOffset;
   const daysPastDue = Math.max(0, -daysToDue);
-  const daysUntilRecourse = termDays + TERMS.graceDays + 1 - dayOffset;
+  const daysUntilRecourse = termDays + RECOURSE_DAY_LATE - dayOffset;
 
   if (paidOnDay !== undefined && paidOnDay <= dayOffset) {
     const settlement = settle(invoiceUsd, termDays, Math.max(0, paidOnDay - termDays));

@@ -172,3 +172,38 @@ test("snapshot: paid 8 days late", () => {
   assert.equal(usd(s.lateFeeSoFarCents), 68);
   assert.equal(usd(s.settlement!.remainderCents), 907);
 });
+
+import { LAST_LATE_DAY, RECOURSE_DAY_LATE } from "./pricing.ts";
+
+test("day rules: last late day 30, recourse from day 31", () => {
+  assert.equal(LAST_LATE_DAY, 30);
+  assert.equal(RECOURSE_DAY_LATE, 31);
+  assert.equal(settle(10_000, 60, LAST_LATE_DAY).status, "late");
+  assert.equal(settle(10_000, 60, RECOURSE_DAY_LATE).status, "recourse");
+});
+
+test("daily late fee comes from the engine", () => {
+  assert.equal(usd(quote(10_000, 60).dailyLateFeeCents), 8.5); // 8,500 x 0.1%
+  assert.equal(usd(quote(8_000, 45).dailyLateFeeCents), 6.8);
+  assert.equal(usd(quote(12_345.67, 37).dailyLateFeeCents), 10.49); // 10,493.82 x 0.1% = 10.494
+  // 10 days of the daily fee equals the late fee the engine charges for 10 days
+  const q = quote(10_000, 60);
+  assert.equal(q.dailyLateFeeCents * 10, settle(10_000, 60, 10).lateFeeCents);
+});
+
+test("milestones give day offsets that agree with snapshot()", () => {
+  const m = milestones("2026-12-15", 60);
+  assert.deepEqual([m.dueDay, m.lastPayDay, m.recourseDay], [60, 90, 91]);
+  assert.equal(snapshot(10_000, 60, m.dueDay).phase, "active");
+  assert.equal(snapshot(10_000, 60, m.lastPayDay).phase, "late");
+  assert.equal(snapshot(10_000, 60, m.recourseDay).phase, "recourse");
+  assert.equal(snapshot(10_000, 60, 20).daysUntilRecourse, m.recourseDay - 20);
+});
+
+test("late fee is exactly the daily fee times the days late, even on odd amounts (A6)", () => {
+  const q = quote(12_345.67, 37);
+  for (const d of [1, 7, 10, 29, 30]) {
+    assert.equal(settle(12_345.67, 37, d).lateFeeCents, q.dailyLateFeeCents * d);
+  }
+  assert.equal(usd(settle(12_345.67, 37, 10).lateFeeCents), 104.9);
+});

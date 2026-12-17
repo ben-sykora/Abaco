@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { addDays, quote, settle, snapshot, TERMS, type Phase } from "../lib/pricing.ts";
+import { addDays, milestones, quote, settle, snapshot, RECOURSE_DAY_LATE, TERMS, type Phase } from "../lib/pricing.ts";
 import { INVOICES, SME_NAME, approvalDate, type MockInvoice } from "../lib/invoices.ts";
 import Money from "../components/Money.tsx";
 import Assume from "../components/Assume.tsx";
@@ -28,8 +28,10 @@ export default function Factura() {
 function InvoiceView({ inv }: { inv: MockInvoice }) {
   const { t, tf, date } = useLang();
   const [params, setParams] = useSearchParams();
+  const approval = approvalDate(inv);
+  const m = milestones(approval, inv.termDays);
   // The demo stops at the first day of recourse: past that, nothing changes.
-  const maxDay = inv.termDays + TERMS.graceDays + 1;
+  const maxDay = m.recourseDay;
   const realDay = inv.approvedDaysAgo;
   // A paid invoice is closed: nothing left to simulate.
   const closed = inv.paidOnDay !== undefined && inv.paidOnDay <= realDay;
@@ -51,16 +53,11 @@ function InvoiceView({ inv }: { inv: MockInvoice }) {
     );
   }, [day, realDay, setParams]);
 
-  const approval = approvalDate(inv);
-  const dueDate = addDays(approval, inv.termDays);
-  const lastDay = addDays(approval, inv.termDays + TERMS.graceDays);
-  const recourseDate = addDays(approval, inv.termDays + TERMS.graceDays + 1);
   const simDate = addDays(approval, day);
 
   const q = useMemo(() => quote(inv.amount, inv.termDays), [inv]);
   const s = useMemo(() => snapshot(inv.amount, inv.termDays, day, inv.paidOnDay), [inv, day]);
-  const dailyCents = Math.round(q.advanceCents * TERMS.lateDailyRate);
-  const atRecourse = settle(inv.amount, inv.termDays, TERMS.graceDays + 1);
+  const atRecourse = settle(inv.amount, inv.termDays, RECOURSE_DAY_LATE);
 
   // ---- Status message -------------------------------------------------------
   let title: string;
@@ -78,10 +75,10 @@ function InvoiceView({ inv }: { inv: MockInvoice }) {
   } else if (s.phase === "late") {
     title = tf("inv.lateTitle", { days: s.daysPastDue });
     body = tf("inv.lateBody", {
-      daily: usd(dailyCents),
+      daily: usd(q.dailyLateFeeCents),
       remainder: usd(s.remainderIfPaidTodayCents),
-      lastDay: date(lastDay),
-      recourse: date(recourseDate),
+      lastDay: date(m.lastDayClientCanPay),
+      recourse: date(m.recourseDate),
       owed: usd(atRecourse.smeOwesCents),
     });
   } else if (s.daysToDue === 0) {
@@ -91,7 +88,7 @@ function InvoiceView({ inv }: { inv: MockInvoice }) {
     title = s.daysToDue <= 7 ? t("inv.dueSoon") : t("inv.onTrack");
     body = tf("inv.activeBody", {
       days: s.daysToDue,
-      due: date(dueDate),
+      due: date(m.dueDate),
       remainder: usd(s.remainderIfPaidTodayCents),
     });
   }
@@ -101,17 +98,17 @@ function InvoiceView({ inv }: { inv: MockInvoice }) {
     s.phase === "paid" || s.phase === "recourse"
       ? []
       : [
-          { d: inv.termDays, label: t("inv.mDue"), date: dueDate },
-          { d: inv.termDays + TERMS.graceDays, label: t("inv.mLastDay"), date: lastDay },
-          { d: inv.termDays + TERMS.graceDays + 1, label: t("inv.mRecourse"), date: recourseDate, danger: true },
-        ].filter((m) => m.d > day);
+          { d: m.dueDay, label: t("inv.mDue"), date: m.dueDate },
+          { d: m.lastPayDay, label: t("inv.mLastDay"), date: m.lastDayClientCanPay },
+          { d: m.recourseDay, label: t("inv.mRecourse"), date: m.recourseDate, danger: true },
+        ].filter((x) => x.d > day);
 
   // ---- Timeline geometry ------------------------------------------------------
   const pct = (d: number) => `${(Math.min(d, maxDay) / maxDay) * 100}%`;
   const ticks = [
-    { d: 0, label: t("inv.mAdvance"), date: approval },
-    { d: inv.termDays, label: t("inv.mDue"), date: dueDate },
-    { d: inv.termDays + TERMS.graceDays + 1, label: t("inv.mRecourse"), date: recourseDate },
+    { d: 0, label: t("inv.mAdvance"), date: m.advancePaid },
+    { d: m.dueDay, label: t("inv.mDue"), date: m.dueDate },
+    { d: m.recourseDay, label: t("inv.mRecourse"), date: m.recourseDate },
   ];
   const paidShown = inv.paidOnDay !== undefined && inv.paidOnDay <= day;
 
@@ -147,14 +144,14 @@ function InvoiceView({ inv }: { inv: MockInvoice }) {
       <div className="card timeline-card">
         <h3>{t("inv.timeline")}</h3>
         <div className="timeline">
-          <div className="seg seg-term" style={{ left: 0, width: pct(inv.termDays) }} />
+          <div className="seg seg-term" style={{ left: 0, width: pct(m.dueDay) }} />
           <div
             className="seg seg-grace"
-            style={{ left: pct(inv.termDays), width: `calc(${pct(inv.termDays + TERMS.graceDays + 1)} - ${pct(inv.termDays)})` }}
+            style={{ left: pct(m.dueDay), width: `calc(${pct(m.recourseDay)} - ${pct(m.dueDay)})` }}
           />
           <div
             className="seg seg-recourse"
-            style={{ left: pct(inv.termDays + TERMS.graceDays + 1), right: 0 }}
+            style={{ left: pct(m.recourseDay), right: 0 }}
           />
           {ticks.map((tk) => (
             <div key={tk.d} className="tick" style={{ left: pct(tk.d) }} />
