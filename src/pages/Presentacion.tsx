@@ -76,6 +76,16 @@ function Launch({ c }: { c: PresContent }) {
 
       <div className="sample-banner" role="note">{c.sample}</div>
 
+      <div className="baseline-card">
+        <strong>{L.baselineTitle}</strong>
+        <ol>
+          {L.baseline.map((b) => (
+            <li key={b}>{b}</li>
+          ))}
+        </ol>
+        <span className="small muted">{L.baselineNote}</span>
+      </div>
+
       <h2 className="pres-h2">{L.northTitle}</h2>
       <TileCard tile={L.north} hero arrow={L.beforeAfter} />
 

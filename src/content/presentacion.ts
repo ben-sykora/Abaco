@@ -60,6 +60,9 @@ export interface PresContent {
     lead: string;
     rolloutTitle: string;
     phases: { n: string; title: string; who: string; how: string; measure: string; risk?: string }[];
+    baselineTitle: string;
+    baseline: string[];
+    baselineNote: string;
     northTitle: string;
     north: Tile;
     stagesTitle: string;
@@ -116,7 +119,7 @@ const en: PresContent = {
     title: "Launch where there's",
     accent: "nothing to lose first",
     lead:
-      "The invoice page goes to clients who have already advanced, so it can't cost us a sale, and it targets the questions behind the support calls. The calculator and the request flow sit in the path to new business, so they only go live behind a test, with measurement built in.",
+      "The invoice page goes to clients who have already advanced, so it can't cost us a sale, and it targets the questions behind the support calls. The calculator and the request flow sit in the path to new business, so they only go live behind a test, with measurement built in. And the problem grows: Ábaco plans $350M in credit over 24 months, about 3.5 times today's pace. At about one contact per advance, support load grows with it.",
     rolloutTitle: "Rollout",
     phases: [
       {
@@ -151,11 +154,18 @@ const en: PresContent = {
         risk: "Showing every cost could scare prospects, or win them",
       },
     ],
+    baselineTitle: "Where the baseline comes from",
+    baseline: [
+      "More than $100M originated across roughly 25,000 advances: about $4,000 each. About $48M in 2025: roughly 900 advances a month.",
+      "1,000 inquiries a month for 900 advances: about one support contact per advance.",
+      "About 1,800 active invoices at a time (60 days on average): roughly 13 inquiries per 100 active invoices, per week. The sample data starts at 15.",
+    ],
+    baselineNote: "Back-of-envelope estimate from public figures. Your real numbers replace it in phase 0.",
     northTitle: "North star",
     north: {
       label: "Advances that close with no support contact",
-      before: "58%",
-      after: "76%",
+      before: "50%",
+      after: "72%",
       note: "From request to final payment, the client never had to ask. One number for every stage, so no screen can win at another's expense.",
     },
     stagesTitle: "One primary metric per stage",
@@ -171,7 +181,7 @@ const en: PresContent = {
       {
         n: "2",
         name: "Requesting: review and acknowledgment",
-        primary: { label: "Requests with no contact before the money arrives", before: "81%", after: "90%", note: "Holdout vs. new flow", status: "good", statusLabel: "Better" },
+        primary: { label: "Requests with no contact before the money arrives", before: "78%", after: "89%", note: "Holdout vs. new flow", status: "good", statusLabel: "Better" },
         guardrail: { label: "Request completion", before: "74%", after: "77%", note: "Must not drop", status: "good", statusLabel: "Holding" },
       },
       {
@@ -269,7 +279,8 @@ const en: PresContent = {
         items: [
           { t: "Request review and public calculator", d: "Each after its test." },
           { t: "A way out instead of a cliff", d: "Payment plans and partial payments at recourse." },
-          { t: "Cash-flow view across all invoices" },
+          { t: "Cash-flow view inside Business Suite", d: "All advances in one place: what arrives when, what's late, what's at risk. Next to the invoicing and reports clients already use there." },
+          { t: "The same engine for ProntoPago", d: "Reverse factoring priced on the corporate buyer: same breakdown, same invoice page." },
           { t: "Promo pricing from the same engine", d: "New-client offers are just different settings." },
         ],
       },
@@ -290,7 +301,7 @@ const en: PresContent = {
       },
       {
         t: "Two models, two markets",
-        d: "Ábaco in the middle: the client pays us, we see the payment, so terms can be generous and priced on the client's reliability. Confidential: the client never knows, the SME repays by a fixed date, so terms are stricter and priced on the SME. Each reaches SMEs the other can't, on the same engine. To check: whether confidential factoring works under Salvadoran law.",
+        d: "Ábaco in the middle: the client pays us and we see the payment, so terms can be generous, priced on the client. Confidential: the client never knows and the SME repays by a fixed date, so terms are stricter, priced on the SME. Each reaches SMEs the other can't, on the same engine. A business account could bridge them: if clients pay into an Ábaco account, we see every payment without notifying anyone. To check: confidential factoring under Salvadoran law.",
       },
       {
         t: "AI review of client contracts",
@@ -311,7 +322,7 @@ const es: PresContent = {
     title: "Lanzar primero donde",
     accent: "no hay nada que perder",
     lead:
-      "La página de factura va a clientes que ya adelantaron, así que no puede costarnos una venta, y ataca las preguntas detrás de las llamadas a soporte. El simulador y la solicitud están en el camino a nuevos negocios, así que solo salen con una prueba y medición integrada.",
+      "La página de factura va a clientes que ya adelantaron, así que no puede costarnos una venta, y ataca las preguntas detrás de las llamadas a soporte. El simulador y la solicitud están en el camino a nuevos negocios, así que solo salen con una prueba y medición integrada. Y el problema crece: Ábaco planea $350M en crédito en 24 meses, cerca de 3.5 veces el ritmo actual. Con cerca de un contacto por adelanto, la carga de soporte crece igual.",
     rolloutTitle: "Despliegue",
     phases: [
       {
@@ -346,11 +357,18 @@ const es: PresContent = {
         risk: "Mostrar cada costo puede asustar a prospectos, o convencerlos",
       },
     ],
+    baselineTitle: "De dónde sale la línea base",
+    baseline: [
+      "Más de $100M originados en unos 25,000 adelantos: cerca de $4,000 cada uno. Cerca de $48M en 2025: unos 900 adelantos al mes.",
+      "1,000 consultas al mes para 900 adelantos: cerca de un contacto con soporte por adelanto.",
+      "Cerca de 1,800 facturas activas a la vez (60 días en promedio): unas 13 consultas por cada 100 facturas activas, por semana. Los datos de ejemplo empiezan en 15.",
+    ],
+    baselineNote: "Estimación rápida con cifras públicas. Sus números reales la reemplazan en la fase 0.",
     northTitle: "Estrella del norte",
     north: {
       label: "Adelantos que cierran sin ningún contacto con soporte",
-      before: "58%",
-      after: "76%",
+      before: "50%",
+      after: "72%",
       note: "De la solicitud al pago final, el cliente nunca tuvo que preguntar. Un solo número para todas las etapas, para que ninguna pantalla gane a costa de otra.",
     },
     stagesTitle: "Una métrica principal por etapa",
@@ -366,7 +384,7 @@ const es: PresContent = {
       {
         n: "2",
         name: "Al solicitar: revisión y confirmación",
-        primary: { label: "Solicitudes sin contacto antes de recibir el dinero", before: "81%", after: "90%", note: "Control frente al flujo nuevo", status: "good", statusLabel: "Mejor" },
+        primary: { label: "Solicitudes sin contacto antes de recibir el dinero", before: "78%", after: "89%", note: "Control frente al flujo nuevo", status: "good", statusLabel: "Mejor" },
         guardrail: { label: "Solicitudes completadas", before: "74%", after: "77%", note: "No debe bajar", status: "good", statusLabel: "Se mantiene" },
       },
       {
@@ -464,7 +482,8 @@ const es: PresContent = {
         items: [
           { t: "Revisión de solicitud y simulador público", d: "Cada uno después de su prueba." },
           { t: "Una salida en lugar de un precipicio", d: "Planes de pago y pagos parciales en el corte." },
-          { t: "Flujo de caja con todas las facturas" },
+          { t: "Flujo de caja dentro de Business Suite", d: "Todos los adelantos en un lugar: qué llega y cuándo, qué está atrasado, qué está en riesgo. Junto a la facturación y los reportes que los clientes ya usan ahí." },
+          { t: "El mismo motor para ProntoPago", d: "Factoraje inverso con precio según el comprador corporativo: mismo desglose, misma página de factura." },
           { t: "Precios promocionales con el mismo motor", d: "Ofertas para clientes nuevos son solo otros parámetros." },
         ],
       },
@@ -485,7 +504,7 @@ const es: PresContent = {
       },
       {
         t: "Dos modelos, dos mercados",
-        d: "Ábaco en el medio: el cliente nos paga, vemos el pago, así que los términos pueden ser generosos y con precio según la confiabilidad del cliente. Confidencial: el cliente nunca se entera, la pyme paga en una fecha fija, así que los términos son más estrictos y con precio según la pyme. Cada uno llega a pymes que el otro no alcanza, con el mismo motor. Por confirmar: si el factoraje confidencial funciona bajo la ley salvadoreña.",
+        d: "Ábaco en el medio: el cliente nos paga y vemos el pago, así que los términos pueden ser generosos, con precio según el cliente. Confidencial: el cliente nunca se entera y la pyme paga en una fecha fija, así que los términos son más estrictos, con precio según la pyme. Cada uno llega a pymes que el otro no alcanza, con el mismo motor. Una cuenta empresarial podría unirlos: si los clientes pagan a una cuenta de Ábaco, vemos cada pago sin avisarle a nadie. Por confirmar: el factoraje confidencial bajo la ley salvadoreña.",
       },
       {
         t: "Revisión de contratos con IA",
