@@ -1,5 +1,5 @@
 /**
- * Hidden presentation page (/presentacion): Launch + Next steps.
+ * Presentation page (/presentacion): Launch + Next steps.
  * All dashboard figures are SAMPLE DATA, invented to show what would be
  * measured; they are labeled as such on the page. No em dashes.
  */

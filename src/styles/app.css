@@ -266,9 +266,7 @@ select.input { appearance: auto; }
 .seg + .field-label { margin-top: 18px; }
 .wordmark .logo { height: 32px; width: auto; display: block; }
 
-/* ---------- Hidden presentation ---------- */
-.site-footer { position: relative; }
-.secret-door { position: absolute; right: 0; bottom: 0; width: 56px; height: 56px; opacity: 0; }
+/* ---------- Presentation ---------- */
 
 .pres-tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--surface-3); border-radius: 100px; margin: 8px 0 24px; }
 .pres-tabs button { font: 500 14px var(--font-sans); border: 0; background: transparent; color: var(--navy); padding: 8px 18px; border-radius: 100px; cursor: pointer; }

@@ -23,6 +23,7 @@ const dict = {
     "nav.invoice": "Mi factura",
     "nav.agents": "Agentes",
     "nav.case": "Supuestos",
+    "nav.presentation": "Presentación",
     "footer":
       "Prototipo creado por Ben Sykora como parte de un proceso de entrevista. No está afiliado a Ábaco ni es una oferta de financiamiento. Datos y condiciones ficticios del caso.",
 
@@ -179,6 +180,7 @@ const dict = {
     "nav.invoice": "My invoice",
     "nav.agents": "Agents",
     "nav.case": "Assumptions",
+    "nav.presentation": "Presentation",
     "footer":
       "Prototype by Ben Sykora for an interview case. Not affiliated with Ábaco and not a financing offer. Fictitious terms from the case.",
 

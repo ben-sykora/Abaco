@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useLang, type Key, type Lang } from "../i18n.tsx";
 
 const nav: { to: string; key: Key }[] = [
@@ -8,25 +8,13 @@ const nav: { to: string; key: Key }[] = [
   { to: "/factura/INV-1042", key: "nav.invoice" },
   { to: "/agente", key: "nav.agents" },
   { to: "/supuestos", key: "nav.case" },
+  { to: "/presentacion", key: "nav.presentation" },
 ];
 
 export default function Layout() {
   const { lang, setLang, t } = useLang();
   const { pathname, hash } = useLocation();
   const section = (to: string) => "/" + to.split("/")[1];
-  const navigate = useNavigate();
-
-  // Hidden way into the presentation: Alt+Shift+P (Option+Shift+P on a Mac).
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.altKey && e.shiftKey && e.code === "KeyP") {
-        e.preventDefault();
-        navigate("/presentacion");
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [navigate]);
   // New page starts at the top (query-string changes like the slider do not scroll).
   useEffect(() => {
     if (!hash) window.scrollTo(0, 0); // a #anchor is handled by the page itself
@@ -74,8 +62,6 @@ export default function Layout() {
       <footer className="site-footer">
         <div className="container footer-inner">
           {t("footer")}
-          {/* Invisible entrance to the presentation, bottom right */}
-          <Link to="/presentacion" className="secret-door" aria-hidden="true" tabIndex={-1} />
         </div>
       </footer>
     </>
