@@ -136,7 +136,7 @@ const en: AssumptionsContent = {
       why: "If it is, it should call this pricing engine instead of doing the math itself.",
     },
     {
-      q: "After day 31, what does the contract allow?",
+      q: "From day 31 late, when the SME covers the balance, what does the contract allow?",
       why: "Offsetting against other invoices, guarantees, a pagaré, credit bureau reporting. If offsetting is allowed, the invoice page has to say so before it happens.",
     },
     {
@@ -252,7 +252,7 @@ const es: AssumptionsContent = {
       why: "Si lo está, debería usar este motor de precios en lugar de hacer las cuentas por su cuenta.",
     },
     {
-      q: "Después del día 31, ¿qué permite el contrato?",
+      q: "Desde el día 31 de atraso, cuando la pyme cubre el saldo, ¿qué permite el contrato?",
       why: "Compensar con otras facturas, garantías, pagaré, reporte a burós de crédito. Si se puede compensar, la página de factura tiene que avisarlo antes de que pase.",
     },
     {
