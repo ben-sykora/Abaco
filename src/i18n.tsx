@@ -109,6 +109,12 @@ const dict = {
     "inv.simulate": "Simula la fecha de hoy",
     "inv.simDay": "Día {day} desde la aprobación",
     "inv.reset": "Volver a hoy",
+    "inv.dayBack": "Un día antes",
+    "inv.dayForward": "Un día después",
+    "inv.jToday": "Hoy",
+    "inv.jDue": "Vencimiento",
+    "inv.jLast": "Último día",
+    "inv.jRecourse": "Corte",
     "inv.others": "Facturas de {sme}",
     "inv.notFound": "No encontramos esa factura.",
     "inv.st.active": "En plazo",
@@ -259,6 +265,12 @@ const dict = {
     "inv.simulate": "Simulate today's date",
     "inv.simDay": "Day {day} since approval",
     "inv.reset": "Back to today",
+    "inv.dayBack": "One day earlier",
+    "inv.dayForward": "One day later",
+    "inv.jToday": "Today",
+    "inv.jDue": "Due date",
+    "inv.jLast": "Last day",
+    "inv.jRecourse": "Recourse",
     "inv.others": "Invoices for {sme}",
     "inv.notFound": "We couldn't find that invoice.",
     "inv.st.active": "In term",
@@ -329,7 +341,12 @@ interface Ctx {
   date: (iso: string) => string;
 }
 
-const fill = (tpl: string, vars: Vars) => tpl.replace(/\{(\w+)\}/g, (_, v) => String(vars[v] ?? ""));
+const fill = (tpl: string, vars: Vars) =>
+  tpl
+    .replace(/\{(\w+)\}/g, (_, v) => String(vars[v] ?? ""))
+    // Singular for one day: "1 days" -> "1 day", "1 días" -> "1 día"
+    .replace(/(^|[^\d.,])1 days\b/g, "$11 day")
+    .replace(/(^|[^\d.,])1 días\b/g, "$11 día");
 const usdFmt = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 export const usd = (cents: number) => usdFmt.format(cents / 100);
 

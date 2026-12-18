@@ -42,16 +42,22 @@ function InvoiceView({ inv }: { inv: MockInvoice }) {
   });
 
   // Simulated day lives in the URL so a specific moment can be shared in the demo.
+  // Written once the slider pauses: rewriting the address on every step makes
+  // mobile Chrome throttle history updates and re-renders the whole app.
   useEffect(() => {
-    setParams(
-      (prev) => {
-        if (day === realDay) prev.delete("dia");
-        else prev.set("dia", String(day));
-        return prev;
-      },
-      { replace: true },
-    );
+    const timer = setTimeout(() => {
+      setParams(
+        (prev) => {
+          if (day === realDay) prev.delete("dia");
+          else prev.set("dia", String(day));
+          return prev;
+        },
+        { replace: true },
+      );
+    }, 350);
+    return () => clearTimeout(timer);
   }, [day, realDay, setParams]);
+  const clampDay = (d: number) => Math.min(maxDay, Math.max(0, d));
 
   const simDate = addDays(approval, day);
 
@@ -177,21 +183,53 @@ function InvoiceView({ inv }: { inv: MockInvoice }) {
           <span className="demo-tag">{t("inv.demo")}</span>
           <label htmlFor="sim-day" className="field-label">
             {t("inv.simulate")}: <strong>{date(simDate)}</strong>{" "}
-            <span className="muted">({tf("inv.simDay", { day })})</span>
+            <span className="muted sim-dayno">({tf("inv.simDay", { day })})</span>
           </label>
-          <input
-            id="sim-day"
-            type="range"
-            min={0}
-            max={maxDay}
-            value={day}
-            onChange={(e) => setDay(Number(e.target.value))}
-          />
-          {day !== realDay && (
-            <button type="button" className="link-btn" onClick={() => setDay(realDay)}>
-              {t("inv.reset")}
+          <div className="sim-row">
+            <button
+              type="button"
+              className="step-btn"
+              aria-label={t("inv.dayBack")}
+              onClick={() => setDay((d) => clampDay(d - 1))}
+              disabled={day <= 0}
+            >
+              −
             </button>
-          )}
+            <input
+              id="sim-day"
+              type="range"
+              min={0}
+              max={maxDay}
+              value={day}
+              onChange={(e) => setDay(Number(e.target.value))}
+            />
+            <button
+              type="button"
+              className="step-btn"
+              aria-label={t("inv.dayForward")}
+              onClick={() => setDay((d) => clampDay(d + 1))}
+              disabled={day >= maxDay}
+            >
+              +
+            </button>
+          </div>
+          <div className="jump-chips">
+            {[
+              { d: realDay, label: t("inv.jToday") },
+              { d: m.dueDay, label: t("inv.jDue") },
+              { d: m.lastPayDay, label: t("inv.jLast") },
+              { d: m.recourseDay, label: t("inv.jRecourse") },
+            ].map((j) => (
+              <button
+                key={j.label}
+                type="button"
+                className={`jump ${day === j.d ? "active" : ""}`}
+                onClick={() => setDay(clampDay(j.d))}
+              >
+                {j.label}
+              </button>
+            ))}
+          </div>
         </div>
         )}
       </div>

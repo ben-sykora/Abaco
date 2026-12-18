@@ -418,3 +418,26 @@ select.input { appearance: auto; }
   .appendix tbody th, .appendix td { display: block; width: auto; border: 0; padding: 6px 16px; }
   .appendix td::before { content: attr(data-label); display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
 }
+
+/* Simulate-today control: large touch targets, no page scroll while dragging */
+.sim-row { display: flex; align-items: center; gap: 10px; }
+.sim-control input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 44px; margin: 0; background: transparent; touch-action: none; cursor: pointer; }
+.sim-control input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #d9dce5; }
+.sim-control input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: var(--primary); border: 3px solid #fff; box-shadow: 0 1px 4px rgba(12, 39, 66, .35); }
+.sim-control input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: #d9dce5; }
+.sim-control input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--primary); border: 3px solid #fff; box-shadow: 0 1px 4px rgba(12, 39, 66, .35); }
+.sim-control input[type=range]:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 8px; }
+.step-btn { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #d9dce5; background: #fff; color: var(--navy); font: 500 20px var(--font-sans); line-height: 1; cursor: pointer; touch-action: manipulation; }
+.step-btn:disabled { opacity: .35; cursor: default; }
+.jump-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.jump { font: 500 12px var(--font-sans); padding: 6px 12px; border-radius: 100px; border: 1px solid #d9dce5; background: #fff; color: var(--navy); cursor: pointer; touch-action: manipulation; }
+.jump.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+@media (max-width: 800px) {
+  /* On phones the control floats at the bottom, so the status and timeline stay visible while dragging */
+  .sim-control { position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 30; margin: 0; padding: 10px 12px; background: #fff; border: 1px solid #c9cbe0; box-shadow: 0 6px 24px rgba(12, 39, 66, .18); }
+  .sim-control .demo-tag, .sim-control .sim-dayno { display: none; }
+  .sim-control .field-label { margin: 0 0 2px; font-size: 13px; }
+  .jump-chips { flex-wrap: nowrap; overflow-x: auto; }
+  .page.invoice { padding-bottom: 200px; }
+}
