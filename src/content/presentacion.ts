@@ -277,7 +277,6 @@ const en: PresContent = {
         title: "Later",
         when: "9+ months",
         items: [
-          { t: "No typing at all", d: "Invoices arrive from electronic invoicing (DTE)." },
           { t: "When will my client really pay?", d: "Predicted from each debtor's history." },
           { t: "Pricing by debtor risk" },
         ],
@@ -469,7 +468,6 @@ const es: PresContent = {
         title: "Después",
         when: "9+ meses",
         items: [
-          { t: "Sin escribir nada", d: "Las facturas llegan de la facturación electrónica (DTE)." },
           { t: "¿Cuándo me pagará de verdad mi cliente?", d: "Predicción según el historial de cada deudor." },
           { t: "Precios según el riesgo del deudor" },
         ],
