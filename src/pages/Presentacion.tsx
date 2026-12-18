@@ -76,22 +76,31 @@ function Launch({ c }: { c: PresContent }) {
 
       <div className="sample-banner" role="note">{c.sample}</div>
 
-      <div className="kpi-row">
-        <div>
-          <h2 className="pres-h2">{L.northTitle}</h2>
-          <TileCard tile={L.north} hero arrow={L.beforeAfter} />
-          <h3 className="pres-h3">{L.outcomeTitle}</h3>
-          <TileCard tile={L.outcome} arrow={L.beforeAfter} />
-        </div>
-        <div>
-          <h2 className="pres-h2">{L.guardTitle}</h2>
-          <p className="small muted pres-note">{L.guardNote}</p>
-          <div className="tile-stack">
-            {L.guards.map((g) => (
-              <TileCard key={g.label} tile={g} arrow={L.beforeAfter} />
-            ))}
+      <h2 className="pres-h2">{L.northTitle}</h2>
+      <TileCard tile={L.north} hero arrow={L.beforeAfter} />
+
+      <h2 className="pres-h2">{L.stagesTitle}</h2>
+      <p className="small muted pres-note">{L.stagesNote}</p>
+      <div className="stage-metrics">
+        {L.stages.map((st) => (
+          <div key={st.n} className="card stage-metric">
+            <div className="stage-metric-head">
+              <span className="phase-n">{st.n}</span>
+              <strong>{st.name}</strong>
+            </div>
+            <span className="metric-kind">{L.stageLabels.primary}</span>
+            <MetricLine tile={st.primary} big />
+            <span className="metric-kind">{L.stageLabels.guardrail}</span>
+            <MetricLine tile={st.guardrail} />
           </div>
-        </div>
+        ))}
+      </div>
+
+      <h3 className="pres-h3">{L.outcomeTitle}</h3>
+      <div className="outcome-row">
+        {L.outcomes.map((o) => (
+          <TileCard key={o.label} tile={o} arrow={L.beforeAfter} />
+        ))}
       </div>
 
       <h2 className="pres-h2">{L.leadingTitle}</h2>
@@ -217,6 +226,25 @@ function TileCard({ tile, hero, arrow }: { tile: Tile; hero?: boolean; arrow: st
           {tile.status === "good" ? "✓" : "⏳"} {tile.statusLabel}
         </span>
       )}
+      <span className="tile-note">{tile.note}</span>
+    </div>
+  );
+}
+
+function MetricLine({ tile, big }: { tile: Tile; big?: boolean }) {
+  return (
+    <div className={`metric-line ${big ? "big" : ""}`}>
+      <span className="tile-label">{tile.label}</span>
+      <div className="tile-values">
+        <span className="tile-before">{tile.before}</span>
+        <span className="tile-arrow">→</span>
+        <span className="tile-after">{tile.after}</span>
+        {tile.status && (
+          <span className={`status-line ${tile.status}`}>
+            {tile.status === "good" ? "✓" : "⏳"} {tile.statusLabel}
+          </span>
+        )}
+      </div>
       <span className="tile-note">{tile.note}</span>
     </div>
   );

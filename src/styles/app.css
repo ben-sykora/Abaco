@@ -378,3 +378,19 @@ select.input { appearance: auto; }
   .kpi-row, .chart-grid, .roadmap, .bets { grid-template-columns: 1fr; }
   .pres-body h1 { font-size: 30px; }
 }
+
+/* Journey metrics: north star, one card per stage, business outcomes */
+.tile.hero .tile-label { font-size: 17px; }
+.stage-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.stage-metric { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+.stage-metric-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.stage-metric-head strong { color: var(--navy); font-weight: 500; font-size: 15px; line-height: 1.3; }
+.metric-kind { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); margin-top: 6px; }
+.metric-line { display: flex; flex-direction: column; gap: 2px; }
+.metric-line .tile-values { flex-wrap: wrap; }
+.metric-line .tile-after { font-size: 20px; }
+.metric-line.big .tile-after { font-size: 28px; color: var(--primary-strong); }
+.metric-line .status-line { margin-left: 6px; }
+.outcome-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.tile-grid { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 900px) { .stage-metrics, .outcome-row { grid-template-columns: 1fr; } }

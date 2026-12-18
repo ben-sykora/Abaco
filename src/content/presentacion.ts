@@ -62,11 +62,12 @@ export interface PresContent {
     phases: { n: string; title: string; who: string; how: string; measure: string; risk?: string }[];
     northTitle: string;
     north: Tile;
+    stagesTitle: string;
+    stagesNote: string;
+    stageLabels: { primary: string; guardrail: string };
+    stages: { n: string; name: string; primary: Tile; guardrail: Tile }[];
     outcomeTitle: string;
-    outcome: Tile;
-    guardTitle: string;
-    guardNote: string;
-    guards: Tile[];
+    outcomes: Tile[];
     leadingTitle: string;
     trendTitle: string;
     trendNote: string;
@@ -155,21 +156,35 @@ const en: PresContent = {
       label: "Advances that close with no support contact",
       before: "58%",
       after: "76%",
-      note: "From request to final payment, the client never had to ask. Measured per invoice, readable within one term.",
+      note: "From request to final payment, the client never had to ask. One number for every stage, so no screen can win at another's expense.",
     },
-    outcomeTitle: "Business outcome it should predict",
-    outcome: {
-      label: "Clients who advance a second invoice within 90 days",
-      before: "41%",
-      after: "47%",
-      note: "Slow and moved by much more than this product. Test on baseline data: do clients with a no-contact advance come back more?",
-    },
-    guardTitle: "Guardrails",
-    guardNote: "Must not drop. Less business is the one problem hiring can't fix.",
-    guards: [
-      { label: "Request completion", before: "74%", after: "77%", note: "Holdout vs. new flow", status: "good", statusLabel: "Holding" },
-      { label: "Visit to sign-up", before: "3.1%", after: "3.6%", note: "A/B, not yet significant", status: "warn", statusLabel: "Watching" },
-      { label: "Dollars advanced per month", before: "$4.1M", after: "$4.4M", note: "Also moves with seasonality", status: "good", statusLabel: "Holding" },
+    stagesTitle: "One primary metric per stage",
+    stagesNote: "Each stage steers by its own metric and is held by a guardrail. Stage 1 feeds the north star indirectly: its real test is whether the clients it brings in need us less later.",
+    stageLabels: { primary: "Primary", guardrail: "Guardrail" },
+    stages: [
+      {
+        n: "1",
+        name: "Before signing up: public calculator",
+        primary: { label: "Visit to sign-up", before: "3.1%", after: "3.6%", note: "A/B test, not yet significant", status: "warn", statusLabel: "Watching" },
+        guardrail: { label: "First advances with a cost question", before: "22%", after: "14%", note: "\"I didn't know it cost this much\"", status: "good", statusLabel: "Better" },
+      },
+      {
+        n: "2",
+        name: "Requesting: review and acknowledgment",
+        primary: { label: "Requests with no contact before the money arrives", before: "81%", after: "90%", note: "Holdout vs. new flow", status: "good", statusLabel: "Better" },
+        guardrail: { label: "Request completion", before: "74%", after: "77%", note: "Must not drop", status: "good", statusLabel: "Holding" },
+      },
+      {
+        n: "3",
+        name: "Waiting: invoice page",
+        primary: { label: "Inquiries per 100 active invoices, per week", before: "15.0", after: "8.3", note: "Staged by cohort", status: "good", statusLabel: "Better" },
+        guardrail: { label: "Statement complaints per 100 invoices", before: "n/a", after: "0.4", note: "New: precise numbers create a new failure", status: "warn", statusLabel: "Watching" },
+      },
+    ],
+    outcomeTitle: "Business outcomes it should predict",
+    outcomes: [
+      { label: "Clients who advance a second invoice within 90 days", before: "41%", after: "47%", note: "Slow and moved by more than this product. Test on baseline data: do no-contact clients come back more?" },
+      { label: "Dollars advanced per month", before: "$4.1M", after: "$4.4M", note: "Must not drop. Also moves with seasonality.", status: "good", statusLabel: "Holding" },
     ],
     leadingTitle: "Leading: is the experience working?",
     trendTitle: "Inquiries per 100 active invoices, per week",
@@ -220,7 +235,6 @@ const en: PresContent = {
       { label: "Average days late, when late", before: "9.8", after: "7.1", note: "Clients chase their clients earlier", status: "good", statusLabel: "Better" },
       { label: "Advances reaching recourse", before: "3.2%", after: "2.4%", note: "Warnings before day 31", status: "good", statusLabel: "Better" },
       { label: "Advances per client per year", before: "3.4", after: "3.9", note: "Feeds lifetime value", status: "good", statusLabel: "Better" },
-      { label: "Statement complaints per 100 invoices", before: "n/a", after: "0.4", note: "New: precise numbers create a new failure", status: "warn", statusLabel: "Watching" },
     ],
     sideTitle: "Side effects to watch",
     side: [
@@ -334,21 +348,35 @@ const es: PresContent = {
       label: "Adelantos que cierran sin ningún contacto con soporte",
       before: "58%",
       after: "76%",
-      note: "De la solicitud al pago final, el cliente nunca tuvo que preguntar. Se mide por factura y se lee dentro de un plazo.",
+      note: "De la solicitud al pago final, el cliente nunca tuvo que preguntar. Un solo número para todas las etapas, para que ninguna pantalla gane a costa de otra.",
     },
-    outcomeTitle: "Resultado de negocio que debería predecir",
-    outcome: {
-      label: "Clientes que adelantan una segunda factura en 90 días",
-      before: "41%",
-      after: "47%",
-      note: "Lento y depende de mucho más que este producto. Probar con la línea base: ¿los clientes con un adelanto sin contacto vuelven más?",
-    },
-    guardTitle: "Límites",
-    guardNote: "No deben bajar. Menos negocio es lo único que no se arregla contratando.",
-    guards: [
-      { label: "Solicitudes completadas", before: "74%", after: "77%", note: "Control frente al flujo nuevo", status: "good", statusLabel: "Se mantiene" },
-      { label: "Visita a registro", before: "3.1%", after: "3.6%", note: "A/B, aún no significativo", status: "warn", statusLabel: "En observación" },
-      { label: "Dólares adelantados al mes", before: "$4.1M", after: "$4.4M", note: "También varía por temporada", status: "good", statusLabel: "Se mantiene" },
+    stagesTitle: "Una métrica principal por etapa",
+    stagesNote: "Cada etapa se guía por su propia métrica y la sostiene un límite. La etapa 1 alimenta la estrella del norte de forma indirecta: su verdadera prueba es si los clientes que trae nos necesitan menos después.",
+    stageLabels: { primary: "Principal", guardrail: "Límite" },
+    stages: [
+      {
+        n: "1",
+        name: "Antes de registrarse: simulador público",
+        primary: { label: "Visita a registro", before: "3.1%", after: "3.6%", note: "Prueba A/B, aún no significativa", status: "warn", statusLabel: "En observación" },
+        guardrail: { label: "Primeros adelantos con una pregunta de costo", before: "22%", after: "14%", note: "\"No sabía que costaba tanto\"", status: "good", statusLabel: "Mejor" },
+      },
+      {
+        n: "2",
+        name: "Al solicitar: revisión y confirmación",
+        primary: { label: "Solicitudes sin contacto antes de recibir el dinero", before: "81%", after: "90%", note: "Control frente al flujo nuevo", status: "good", statusLabel: "Mejor" },
+        guardrail: { label: "Solicitudes completadas", before: "74%", after: "77%", note: "No debe bajar", status: "good", statusLabel: "Se mantiene" },
+      },
+      {
+        n: "3",
+        name: "Mientras espera: página de factura",
+        primary: { label: "Consultas por cada 100 facturas activas, por semana", before: "15.0", after: "8.3", note: "Por cohortes", status: "good", statusLabel: "Mejor" },
+        guardrail: { label: "Reclamos por estado de cuenta, por 100 facturas", before: "n/d", after: "0.4", note: "Nuevo: números precisos crean un nuevo tipo de falla", status: "warn", statusLabel: "En observación" },
+      },
+    ],
+    outcomeTitle: "Resultados de negocio que debería predecir",
+    outcomes: [
+      { label: "Clientes que adelantan una segunda factura en 90 días", before: "41%", after: "47%", note: "Lento y depende de más que este producto. Probar con la línea base: ¿los clientes sin contacto vuelven más?" },
+      { label: "Dólares adelantados al mes", before: "$4.1M", after: "$4.4M", note: "No debe bajar. También varía por temporada.", status: "good", statusLabel: "Se mantiene" },
     ],
     leadingTitle: "Adelantados: ¿funciona la experiencia?",
     trendTitle: "Consultas por cada 100 facturas activas, por semana",
@@ -399,7 +427,6 @@ const es: PresContent = {
       { label: "Días promedio de atraso, cuando hay atraso", before: "9.8", after: "7.1", note: "Las pymes cobran antes a sus clientes", status: "good", statusLabel: "Mejor" },
       { label: "Adelantos que llegan al corte", before: "3.2%", after: "2.4%", note: "Avisos antes del día 31", status: "good", statusLabel: "Mejor" },
       { label: "Adelantos por cliente al año", before: "3.4", after: "3.9", note: "Alimenta el valor de vida del cliente", status: "good", statusLabel: "Mejor" },
-      { label: "Reclamos por estado de cuenta, por 100 facturas", before: "n/d", after: "0.4", note: "Nuevo: números precisos crean un nuevo tipo de falla", status: "warn", statusLabel: "En observación" },
     ],
     sideTitle: "Efectos secundarios a vigilar",
     side: [
