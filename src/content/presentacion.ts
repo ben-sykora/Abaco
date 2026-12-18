@@ -1,0 +1,468 @@
+/**
+ * Hidden presentation page (/presentacion): Launch + Next steps.
+ * All dashboard figures are SAMPLE DATA, invented to show what would be
+ * measured; they are labeled as such on the page. No em dashes.
+ */
+import type { Lang } from "../i18n.tsx";
+
+// ---------------------------------------------------------------- sample data
+/** Inquiries per 100 active invoices, per week. Phase starts are week numbers. */
+export const INQUIRY_TREND = [15.2, 14.8, 15.0, 15.0, 16.3, 15.9, 14.1, 12.9, 12.2, 11.4, 10.8, 10.1, 9.6, 9.0, 8.6, 8.3];
+export const PHASE_STARTS = { invoice: 5, request: 9, calculator: 13 } as const;
+
+/** Inquiries per 100 active invoices per week, by question: baseline (weeks 1-4) vs latest (weeks 13-16). */
+export const BY_QUESTION = [
+  { key: "today", before: 5.1, after: 3.0 },
+  { key: "cost", before: 3.3, after: 2.1 },
+  { key: "rest", before: 2.7, after: 0.9 },
+  { key: "late", before: 2.3, after: 0.8 },
+  { key: "due", before: 1.6, after: 0.5 },
+  { key: "newEarly", before: 0, after: 0.6, isNew: true },
+  { key: "newMismatch", before: 0, after: 0.4, isNew: true },
+] as const;
+
+/** New request flow: share of started requests reaching each step. */
+export const FUNNEL = [
+  { key: "started", value: 100 },
+  { key: "reviewed", value: 88 },
+  { key: "acknowledged", value: 79 },
+  { key: "confirmed", value: 77 },
+] as const;
+
+/** ⓘ marker opens per 100 sessions. */
+export const INFO_OPENS = [
+  { id: "A7", value: 9.1 },
+  { id: "A5", value: 7.4 },
+  { id: "A2", value: 6.0 },
+  { id: "A4", value: 4.2 },
+  { id: "A1", value: 3.1 },
+  { id: "A3", value: 2.5 },
+  { id: "A6", value: 0.8 },
+] as const;
+
+// ---------------------------------------------------------------- copy
+export interface Tile {
+  label: string;
+  before: string;
+  after: string;
+  note: string;
+  status?: "good" | "warn";
+  statusLabel?: string;
+}
+
+export interface PresContent {
+  kicker: string;
+  tabs: { launch: string; next: string };
+  sample: string;
+  launch: {
+    title: string;
+    accent: string;
+    lead: string;
+    rolloutTitle: string;
+    phases: { n: string; title: string; who: string; how: string; measure: string; risk?: string }[];
+    northTitle: string;
+    north: Tile;
+    outcomeTitle: string;
+    outcome: Tile;
+    guardTitle: string;
+    guardNote: string;
+    guards: Tile[];
+    leadingTitle: string;
+    trendTitle: string;
+    trendNote: string;
+    trendAxis: string;
+    phaseLabels: { invoice: string; request: string; calculator: string };
+    week: string;
+    byQuestionTitle: string;
+    byQuestionNote: string;
+    before: string;
+    after: string;
+    newTag: string;
+    questions: Record<(typeof BY_QUESTION)[number]["key"], string>;
+    funnelTitle: string;
+    funnelNote: string;
+    funnel: Record<(typeof FUNNEL)[number]["key"], string>;
+    infoTitle: string;
+    infoNote: string;
+    infoLabels: Record<(typeof INFO_OPENS)[number]["id"], string>;
+    abTitle: string;
+    ab: { a: string; b: string; aVal: string; bVal: string; verdict: string; detail: string };
+    laggingTitle: string;
+    lagging: Tile[];
+    sideTitle: string;
+    side: { t: string; d: string }[];
+    tableView: string;
+    beforeAfter: string;
+  };
+  next: {
+    title: string;
+    accent: string;
+    ceilingTitle: string;
+    ceiling: string;
+    columns: { title: string; when: string; items: { t: string; d?: string }[] }[];
+    betsTitle: string;
+    bets: { t: string; d: string }[];
+    governTitle: string;
+    govern: string;
+  };
+}
+
+const en: PresContent = {
+  kicker: "Ábaco · Head of Product case · Ben Sykora",
+  tabs: { launch: "3. Launch and KPIs", next: "4. Next steps" },
+  sample: "Sample data. These figures are invented to show what I would measure, not results.",
+  launch: {
+    title: "Launch where there's",
+    accent: "nothing to lose first",
+    lead:
+      "The invoice page goes to clients who have already advanced, so it can't cost us a sale, and it targets the questions behind the support calls. The calculator and the request flow sit in the path to new business, so they only go live behind a test, with measurement built in.",
+    rolloutTitle: "Rollout",
+    phases: [
+      {
+        n: "0",
+        title: "Baseline",
+        who: "2 to 4 weeks, no changes",
+        how: "Tag every inquiry by stage and question. Log events by client and invoice. Feature flags.",
+        measure: "Inquiries per active invoice, by question",
+      },
+      {
+        n: "1",
+        title: "Invoice page and agent links",
+        who: "Clients with an active advance",
+        how: "Staged by cohort. Agents send the invoice link instead of typing numbers.",
+        measure: "Inquiries per active invoice; statement mismatches; reply time",
+        risk: "Accuracy and anxiety: a countdown can raise contacts before it lowers them",
+      },
+      {
+        n: "2",
+        title: "Request review and acknowledgment",
+        who: "New requests, 20% holdout on the current flow",
+        how: "Measured in the flow: time to submit, step drop-off, ⓘ opens.",
+        measure: "Completion rate (guardrail)",
+        risk: "Friction before the money",
+      },
+      {
+        n: "3",
+        title: "Public calculator",
+        who: "Website visitors, A/B test",
+        how: "Headline first vs. full breakdown first. Transparency is a hypothesis.",
+        measure: "Visit to sign-up conversion (guardrail)",
+        risk: "Showing every cost could scare prospects, or win them",
+      },
+    ],
+    northTitle: "North star",
+    north: {
+      label: "Advances that close with no support contact",
+      before: "58%",
+      after: "76%",
+      note: "From request to final payment, the client never had to ask. Measured per invoice, readable within one term.",
+    },
+    outcomeTitle: "Business outcome it should predict",
+    outcome: {
+      label: "Clients who advance a second invoice within 90 days",
+      before: "41%",
+      after: "47%",
+      note: "Slow and moved by much more than this product. Test on baseline data: do clients with a no-contact advance come back more?",
+    },
+    guardTitle: "Guardrails",
+    guardNote: "Must not drop. Less business is the one problem hiring can't fix.",
+    guards: [
+      { label: "Request completion", before: "74%", after: "77%", note: "Holdout vs. new flow", status: "good", statusLabel: "Holding" },
+      { label: "Visit to sign-up", before: "3.1%", after: "3.6%", note: "A/B, not yet significant", status: "warn", statusLabel: "Watching" },
+      { label: "Dollars advanced per month", before: "$4.1M", after: "$4.4M", note: "Also moves with seasonality", status: "good", statusLabel: "Holding" },
+    ],
+    leadingTitle: "Leading: is the experience working?",
+    trendTitle: "Inquiries per 100 active invoices, per week",
+    trendNote:
+      "Normalized by active invoices, so growth doesn't hide progress. Note the bump after the invoice page launches: more visibility, more questions at first.",
+    trendAxis: "per 100 invoices",
+    phaseLabels: { invoice: "Invoice page", request: "Request review", calculator: "Calculator" },
+    week: "Week",
+    byQuestionTitle: "Which questions are going away",
+    byQuestionNote: "Per 100 active invoices per week. Watch for new kinds of question, not just fewer.",
+    before: "Baseline",
+    after: "Latest",
+    newTag: "new",
+    questions: {
+      today: "How much do I receive today?",
+      cost: "How much does it cost in total?",
+      rest: "When do I receive the rest?",
+      late: "What if my client pays late?",
+      due: "When is my payment due?",
+      newEarly: "Can I pay early?",
+      newMismatch: "My statement doesn't match",
+    },
+    funnelTitle: "Request flow, new version",
+    funnelNote: "Share of started requests reaching each step. The acknowledgment costs 9 points; completion still beats the old flow.",
+    funnel: { started: "Started", reviewed: "Saw the breakdown", acknowledged: "Ticked the acknowledgment", confirmed: "Confirmed" },
+    infoTitle: "Which ⓘ markers get opened",
+    infoNote: "Per 100 sessions. A direct map of where the terms confuse people, and which copy to fix first.",
+    infoLabels: {
+      A7: "A7 Who the client pays",
+      A5: "A5 Recourse after day 30",
+      A2: "A2 Where the fee comes from",
+      A4: "A4 Late fees vs. interest",
+      A1: "A1 30-day month",
+      A3: "A3 Paying early",
+      A6: "A6 Rounding",
+    },
+    abTitle: "Calculator A/B readout",
+    ab: {
+      a: "Headline first",
+      b: "Breakdown first",
+      aVal: "3.1%",
+      bVal: "3.6%",
+      verdict: "Not significant yet",
+      detail: "+0.5 points, 95% interval -0.2 to +1.2. Transparency isn't hurting. Keep it running and add interviews.",
+    },
+    laggingTitle: "Lagging: are we paid on time, and do clients come back?",
+    lagging: [
+      { label: "Average days late, when late", before: "9.8", after: "7.1", note: "Clients chase their clients earlier", status: "good", statusLabel: "Better" },
+      { label: "Advances reaching recourse", before: "3.2%", after: "2.4%", note: "Warnings before day 31", status: "good", statusLabel: "Better" },
+      { label: "Advances per client per year", before: "3.4", after: "3.9", note: "Feeds lifetime value", status: "good", statusLabel: "Better" },
+      { label: "Statement complaints per 100 invoices", before: "n/a", after: "0.4", note: "New: precise numbers create a new failure", status: "warn", statusLabel: "Watching" },
+    ],
+    sideTitle: "Side effects to watch",
+    side: [
+      { t: "New kinds of question", d: "Fewer tickets is good; different tickets means the page created a new confusion." },
+      { t: "Calculator vs. statement", d: "Any mismatch, even a cent, becomes a complaint. One engine, tested." },
+      { t: "Drop-off at the acknowledgment", d: "If it grows, shorten the wording before removing it." },
+      { t: "More contacts near the cliff", d: "Expected at first. Should turn into earlier action, not panic." },
+    ],
+    tableView: "View as table",
+    beforeAfter: "Before → after",
+  },
+  next: {
+    title: "If it's a huge success,",
+    accent: "invest beyond the calculator",
+    ceilingTitle: "The calculator has a low ceiling",
+    ceiling:
+      "Once the five questions are answered clearly, every extra improvement returns less. Optimize it, keep it honest, then put the money where the ceiling is higher: acting before the client has to ask, and making Ábaco's pricing usable by other systems.",
+    columns: [
+      {
+        title: "Now",
+        when: "0 to 3 months",
+        items: [
+          { t: "Invoice page on real data", d: "Behind login, or short-lived links tied to the client's phone." },
+          { t: "WhatsApp reminders", d: "Due soon, late, and 5 days before recourse. Each links to the invoice page." },
+          { t: "The chatbot calls the engine", d: "The model explains; it never does the math." },
+          { t: "Agent links in the support tool" },
+        ],
+      },
+      {
+        title: "Next",
+        when: "3 to 9 months",
+        items: [
+          { t: "Request review and public calculator", d: "Each after its test." },
+          { t: "A way out instead of a cliff", d: "Payment plans and partial payments at recourse." },
+          { t: "Cash-flow view across all invoices" },
+          { t: "Promo pricing from the same engine", d: "New-client offers are just different settings." },
+        ],
+      },
+      {
+        title: "Later",
+        when: "9+ months",
+        items: [
+          { t: "No typing at all", d: "Invoices arrive from electronic invoicing (DTE)." },
+          { t: "When will my client really pay?", d: "Predicted from each debtor's history." },
+          { t: "Pricing by debtor risk" },
+        ],
+      },
+    ],
+    betsTitle: "Bigger bets",
+    bets: [
+      {
+        t: "An interface for AI agents (MCP)",
+        d: "Businesses will use agents to find and buy financing. An agent can only choose Ábaco if the price is transparent and machine-readable. The engine becomes a sales channel, and transparency becomes the differentiator.",
+      },
+      {
+        t: "AI review of client contracts",
+        d: "The SME uploads its contract with a client; we flag risky payment terms against industry norms and suggest better wording. Better terms for the SME, better invoices for Ábaco, more data for pricing.",
+      },
+    ],
+    governTitle: "Govern the numbers",
+    govern:
+      "One engine, two kinds of numbers: published (website, promos, labeled as estimates, with versioned terms) and statement (the client's own, from our system). For the same terms they must never disagree.",
+  },
+};
+
+const es: PresContent = {
+  kicker: "Ábaco · Caso Head of Product · Ben Sykora",
+  tabs: { launch: "3. Lanzamiento y KPIs", next: "4. Próximos pasos" },
+  sample: "Datos de ejemplo. Estas cifras son inventadas para mostrar qué mediría, no son resultados.",
+  launch: {
+    title: "Lanzar primero donde",
+    accent: "no hay nada que perder",
+    lead:
+      "La página de factura va a clientes que ya adelantaron, así que no puede costarnos una venta, y ataca las preguntas detrás de las llamadas a soporte. El simulador y la solicitud están en el camino a nuevos negocios, así que solo salen con una prueba y medición integrada.",
+    rolloutTitle: "Despliegue",
+    phases: [
+      {
+        n: "0",
+        title: "Línea base",
+        who: "2 a 4 semanas, sin cambios",
+        how: "Etiquetar cada consulta por etapa y pregunta. Registrar eventos por cliente y factura. Feature flags.",
+        measure: "Consultas por factura activa, por pregunta",
+      },
+      {
+        n: "1",
+        title: "Página de factura y enlaces de agentes",
+        who: "Clientes con un adelanto activo",
+        how: "Por cohortes. Los agentes envían el enlace en lugar de escribir números.",
+        measure: "Consultas por factura activa; diferencias con el estado de cuenta; tiempo de respuesta",
+        risk: "Precisión y ansiedad: una cuenta regresiva puede subir los contactos antes de bajarlos",
+      },
+      {
+        n: "2",
+        title: "Revisión y confirmación de la solicitud",
+        who: "Solicitudes nuevas, 20% de control con el flujo actual",
+        how: "Medido en el flujo: tiempo hasta enviar, abandono por paso, ⓘ abiertos.",
+        measure: "Tasa de solicitudes completadas (límite)",
+        risk: "Fricción antes del dinero",
+      },
+      {
+        n: "3",
+        title: "Simulador público",
+        who: "Visitantes del sitio, prueba A/B",
+        how: "Titular primero frente a desglose completo primero. La transparencia es una hipótesis.",
+        measure: "Conversión de visita a registro (límite)",
+        risk: "Mostrar cada costo puede asustar a prospectos, o convencerlos",
+      },
+    ],
+    northTitle: "Estrella del norte",
+    north: {
+      label: "Adelantos que cierran sin ningún contacto con soporte",
+      before: "58%",
+      after: "76%",
+      note: "De la solicitud al pago final, el cliente nunca tuvo que preguntar. Se mide por factura y se lee dentro de un plazo.",
+    },
+    outcomeTitle: "Resultado de negocio que debería predecir",
+    outcome: {
+      label: "Clientes que adelantan una segunda factura en 90 días",
+      before: "41%",
+      after: "47%",
+      note: "Lento y depende de mucho más que este producto. Probar con la línea base: ¿los clientes con un adelanto sin contacto vuelven más?",
+    },
+    guardTitle: "Límites",
+    guardNote: "No deben bajar. Menos negocio es lo único que no se arregla contratando.",
+    guards: [
+      { label: "Solicitudes completadas", before: "74%", after: "77%", note: "Control frente al flujo nuevo", status: "good", statusLabel: "Se mantiene" },
+      { label: "Visita a registro", before: "3.1%", after: "3.6%", note: "A/B, aún no significativo", status: "warn", statusLabel: "En observación" },
+      { label: "Dólares adelantados al mes", before: "$4.1M", after: "$4.4M", note: "También varía por temporada", status: "good", statusLabel: "Se mantiene" },
+    ],
+    leadingTitle: "Adelantados: ¿funciona la experiencia?",
+    trendTitle: "Consultas por cada 100 facturas activas, por semana",
+    trendNote:
+      "Normalizado por facturas activas, para que el crecimiento no esconda el avance. Ojo con el salto tras lanzar la página de factura: más visibilidad, más preguntas al inicio.",
+    trendAxis: "por 100 facturas",
+    phaseLabels: { invoice: "Página de factura", request: "Revisión de solicitud", calculator: "Simulador" },
+    week: "Semana",
+    byQuestionTitle: "Qué preguntas están desapareciendo",
+    byQuestionNote: "Por cada 100 facturas activas por semana. Vigilar preguntas nuevas, no solo menos preguntas.",
+    before: "Línea base",
+    after: "Actual",
+    newTag: "nueva",
+    questions: {
+      today: "¿Cuánto recibo hoy?",
+      cost: "¿Cuánto me cuesta en total?",
+      rest: "¿Cuándo recibo el resto?",
+      late: "¿Qué pasa si mi cliente paga tarde?",
+      due: "¿Cuándo vence mi pago?",
+      newEarly: "¿Puedo pagar antes?",
+      newMismatch: "Mi estado de cuenta no coincide",
+    },
+    funnelTitle: "Solicitud, versión nueva",
+    funnelNote: "Porcentaje de solicitudes iniciadas que llega a cada paso. La confirmación cuesta 9 puntos; aun así se completa más que con el flujo anterior.",
+    funnel: { started: "Iniciada", reviewed: "Vio el desglose", acknowledged: "Marcó la confirmación", confirmed: "Confirmada" },
+    infoTitle: "Qué marcadores ⓘ se abren",
+    infoNote: "Por cada 100 sesiones. Un mapa directo de dónde confunden los términos y qué texto corregir primero.",
+    infoLabels: {
+      A7: "A7 A quién paga el cliente",
+      A5: "A5 Corte después del día 30",
+      A2: "A2 De dónde sale la comisión",
+      A4: "A4 Cargo por atraso e interés",
+      A1: "A1 Mes de 30 días",
+      A3: "A3 Pagar antes",
+      A6: "A6 Redondeo",
+    },
+    abTitle: "Resultado A/B del simulador",
+    ab: {
+      a: "Titular primero",
+      b: "Desglose primero",
+      aVal: "3.1%",
+      bVal: "3.6%",
+      verdict: "Aún no significativo",
+      detail: "+0.5 puntos, intervalo de 95% de -0.2 a +1.2. La transparencia no está perjudicando. Seguir midiendo y sumar entrevistas.",
+    },
+    laggingTitle: "Rezagados: ¿nos pagan a tiempo y vuelven los clientes?",
+    lagging: [
+      { label: "Días promedio de atraso, cuando hay atraso", before: "9.8", after: "7.1", note: "Las pymes cobran antes a sus clientes", status: "good", statusLabel: "Mejor" },
+      { label: "Adelantos que llegan al corte", before: "3.2%", after: "2.4%", note: "Avisos antes del día 31", status: "good", statusLabel: "Mejor" },
+      { label: "Adelantos por cliente al año", before: "3.4", after: "3.9", note: "Alimenta el valor de vida del cliente", status: "good", statusLabel: "Mejor" },
+      { label: "Reclamos por estado de cuenta, por 100 facturas", before: "n/d", after: "0.4", note: "Nuevo: números precisos crean un nuevo tipo de falla", status: "warn", statusLabel: "En observación" },
+    ],
+    sideTitle: "Efectos secundarios a vigilar",
+    side: [
+      { t: "Preguntas nuevas", d: "Menos consultas es bueno; consultas distintas significan que la página creó una confusión nueva." },
+      { t: "Simulador frente a estado de cuenta", d: "Cualquier diferencia, aunque sea un centavo, se vuelve un reclamo. Un solo motor, probado." },
+      { t: "Abandono en la confirmación", d: "Si crece, acortar el texto antes de quitarla." },
+      { t: "Más contactos cerca del corte", d: "Esperado al inicio. Debe convertirse en acción temprana, no en pánico." },
+    ],
+    tableView: "Ver como tabla",
+    beforeAfter: "Antes → después",
+  },
+  next: {
+    title: "Si es un gran éxito,",
+    accent: "invertir más allá del simulador",
+    ceilingTitle: "El simulador tiene un techo bajo",
+    ceiling:
+      "Una vez que las cinco preguntas tienen respuesta clara, cada mejora adicional rinde menos. Optimizarlo, mantenerlo honesto, y poner la inversión donde el techo es más alto: actuar antes de que el cliente tenga que preguntar, y hacer que otros sistemas puedan usar los precios de Ábaco.",
+    columns: [
+      {
+        title: "Ahora",
+        when: "0 a 3 meses",
+        items: [
+          { t: "Página de factura con datos reales", d: "Con inicio de sesión, o enlaces temporales ligados al teléfono del cliente." },
+          { t: "Recordatorios por WhatsApp", d: "Vence pronto, atraso y 5 días antes del corte. Cada uno lleva a la página de factura." },
+          { t: "El chatbot usa el motor", d: "El modelo explica; nunca hace las cuentas." },
+          { t: "Enlaces de agentes en la herramienta de soporte" },
+        ],
+      },
+      {
+        title: "Siguiente",
+        when: "3 a 9 meses",
+        items: [
+          { t: "Revisión de solicitud y simulador público", d: "Cada uno después de su prueba." },
+          { t: "Una salida en lugar de un precipicio", d: "Planes de pago y pagos parciales en el corte." },
+          { t: "Flujo de caja con todas las facturas" },
+          { t: "Precios promocionales con el mismo motor", d: "Ofertas para clientes nuevos son solo otros parámetros." },
+        ],
+      },
+      {
+        title: "Después",
+        when: "9+ meses",
+        items: [
+          { t: "Sin escribir nada", d: "Las facturas llegan de la facturación electrónica (DTE)." },
+          { t: "¿Cuándo me pagará de verdad mi cliente?", d: "Predicción según el historial de cada deudor." },
+          { t: "Precios según el riesgo del deudor" },
+        ],
+      },
+    ],
+    betsTitle: "Apuestas más grandes",
+    bets: [
+      {
+        t: "Una interfaz para agentes de IA (MCP)",
+        d: "Las empresas usarán agentes para encontrar y contratar financiamiento. Un agente solo puede elegir a Ábaco si el precio es transparente y legible por máquina. El motor se vuelve un canal de venta, y la transparencia, el diferenciador.",
+      },
+      {
+        t: "Revisión de contratos con IA",
+        d: "La pyme sube su contrato con un cliente; señalamos términos de pago riesgosos frente a la norma de la industria y sugerimos mejor redacción. Mejores términos para la pyme, mejores facturas para Ábaco, más datos para fijar precios.",
+      },
+    ],
+    governTitle: "Gobernar los números",
+    govern:
+      "Un motor, dos tipos de números: publicados (sitio web, promociones, marcados como estimaciones, con términos versionados) y de estado de cuenta (los del cliente, desde nuestro sistema). Para los mismos términos, nunca deben contradecirse.",
+  },
+};
+
+export const PRES: Record<Lang, PresContent> = { es, en };

@@ -11,6 +11,7 @@ import Factura from "./pages/Factura.tsx";
 import Solicitud from "./pages/Solicitud.tsx";
 import Agente from "./pages/Agente.tsx";
 import Supuestos from "./pages/Supuestos.tsx";
+import Presentacion from "./pages/Presentacion.tsx";
 import { LangProvider } from "./i18n.tsx";
 
 createRoot(document.getElementById("root")!).render(
@@ -25,6 +26,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="factura/:id" element={<Factura />} />
           <Route path="agente" element={<Agente />} />
           <Route path="supuestos" element={<Supuestos />} />
+          <Route path="presentacion" element={<Presentacion />} />
           <Route path="caso" element={<Navigate to="/supuestos" replace />} />
           <Route path="*" element={<Placeholder titleKey="ph.notFound" />} />
         </Route>
