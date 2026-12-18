@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useLang } from "../i18n.tsx";
 import {
   PRES,
@@ -12,14 +12,15 @@ import {
   type Tile,
 } from "../content/presentacion.ts";
 
-type Tab = "launch" | "next";
+type Tab = "launch" | "next" | "appendix";
 
 /** Hidden page for the interview: reached from the footer's invisible button or Alt+Shift+P. */
 export default function Presentacion() {
   const { lang } = useLang();
   const c = PRES[lang];
   const [params, setParams] = useSearchParams();
-  const tab: Tab = params.get("tab") === "next" ? "next" : "launch";
+  const raw = params.get("tab");
+  const tab: Tab = raw === "next" || raw === "appendix" ? raw : "launch";
   const setTab = (t: Tab) =>
     setParams(
       (prev) => {
@@ -33,7 +34,7 @@ export default function Presentacion() {
     <section className="page pres">
       <p className="muted small">{c.kicker}</p>
       <div className="pres-tabs" role="tablist">
-        {(["launch", "next"] as Tab[]).map((t) => (
+        {(["launch", "next", "appendix"] as Tab[]).map((t) => (
           <button
             key={t}
             role="tab"
@@ -45,7 +46,9 @@ export default function Presentacion() {
           </button>
         ))}
       </div>
-      {tab === "launch" ? <Launch c={c} /> : <Next c={c} />}
+      {tab === "launch" && <Launch c={c} />}
+      {tab === "next" && <Next c={c} />}
+      {tab === "appendix" && <Appendix c={c} />}
     </section>
   );
 }
@@ -392,6 +395,51 @@ function Next({ c }: { c: PresContent }) {
       <div className="govern">
         <strong>{N.governTitle}</strong>
         <p>{N.govern}</p>
+      </div>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ Appendix tab
+function Appendix({ c }: { c: PresContent }) {
+  const A = c.appendix;
+  return (
+    <div className="pres-body">
+      <h1>
+        {A.title} <span className="accent">{A.accent}</span>
+      </h1>
+      <p className="lead">{A.lead}</p>
+      <div className="appendix-wrap">
+        <table className="appendix">
+          <thead>
+            <tr>
+              <th>{A.cols.q}</th>
+              <th>{A.cols.gap}</th>
+              <th>{A.cols.built}</th>
+              <th>{A.cols.risk}</th>
+              <th>{A.cols.catch}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {A.rows.map((r) => (
+              <tr key={r.q}>
+                <th scope="row" data-label={A.cols.q}>
+                  <span className="ap-share">{r.share}</span>
+                  {r.q}
+                </th>
+                <td data-label={A.cols.gap}>{r.gap}</td>
+                <td data-label={A.cols.built}>
+                  {r.built}{" "}
+                  <Link to={r.link.to} className="link-btn">
+                    {r.link.label} →
+                  </Link>
+                </td>
+                <td data-label={A.cols.risk}>{r.risk}</td>
+                <td data-label={A.cols.catch}>{r.catch}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );

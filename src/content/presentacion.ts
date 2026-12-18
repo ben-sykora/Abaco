@@ -50,9 +50,19 @@ export interface Tile {
   statusLabel?: string;
 }
 
+export interface AppendixRow {
+  q: string;
+  share: string;
+  gap: string;
+  built: string;
+  link: { to: string; label: string };
+  risk: string;
+  catch: string;
+}
+
 export interface PresContent {
   kicker: string;
-  tabs: { launch: string; next: string };
+  tabs: { launch: string; next: string; appendix: string };
   sample: string;
   launch: {
     title: string;
@@ -109,11 +119,18 @@ export interface PresContent {
     governTitle: string;
     govern: string;
   };
+  appendix: {
+    title: string;
+    accent: string;
+    lead: string;
+    cols: { q: string; gap: string; built: string; risk: string; catch: string };
+    rows: AppendixRow[];
+  };
 }
 
 const en: PresContent = {
   kicker: "Ábaco · Head of Product case · Ben Sykora",
-  tabs: { launch: "3. Launch and KPIs", next: "4. Next steps" },
+  tabs: { launch: "3. Launch and KPIs", next: "4. Next steps", appendix: "5. Appendix" },
   sample: "Sample data. These figures are invented to show what I would measure, not results.",
   launch: {
     title: "Launch where there's",
@@ -312,11 +329,64 @@ const en: PresContent = {
     govern:
       "One engine, two kinds of numbers: published (website, promos, labeled as estimates, with versioned terms) and statement (the client's own, from our system). For the same terms they must never disagree.",
   },
+  appendix: {
+    title: "The five questions,",
+    accent: "one by one",
+    lead: "For each question in the case: why clients ask it today, based on what's visible on the current site; what the prototype does about it; the new risk it creates; and how we'd catch that risk.",
+    cols: { q: "Question", gap: "Why they ask today", built: "What I built", risk: "New risk", catch: "How we'd catch it" },
+    rows: [
+      {
+        q: "How much do I receive today?",
+        share: "34%",
+        gap: "The public simulator gives an estimate based on average rates, with no advance percentage or fee. Its term buttons show NaN when the page is machine-translated.",
+        built: "The exact amount and the full breakdown, from one engine, in the calculator and the request review.",
+        link: { to: "/simulador?monto=10000&plazo=60", label: "Calculator" },
+        risk: "A precise number that differs from the real statement creates a new kind of complaint.",
+        catch: "Published and statement numbers come from the same engine. Stage 3 guardrail: statement complaints.",
+      },
+      {
+        q: "How much does it cost in total?",
+        share: "22%",
+        gap: "The cost appears as an unlabeled figure, with no split between interest and fee.",
+        built: "Interest, fee, total cost and remainder listed separately, with an ⓘ on each assumption.",
+        link: { to: "/simulador?monto=10000&plazo=60", label: "Calculator" },
+        risk: "Seeing the full cost puts prospects off.",
+        catch: "A/B test, headline first vs. breakdown first. Guardrail: visit-to-sign-up conversion.",
+      },
+      {
+        q: "When do I receive the rest?",
+        share: "18%",
+        gap: "Nothing on the public site mentions a remainder. After approval, status is visible only if the client asks the chatbot.",
+        built: "A dated plan when requesting, and an invoice page: when your client pays us, we send you the remainder.",
+        link: { to: "/factura/INV-1042", label: "Invoice page" },
+        risk: "The client pays late and the expected date slips.",
+        catch: "Dates are always tied to \"when your client pays us\". Inquiries per invoice, by question.",
+      },
+      {
+        q: "What happens if my client pays late?",
+        share: "15%",
+        gap: "Late fees and the day-31 rule appear nowhere on the public site.",
+        built: "A late-payment table with the daily cost and day 31, a countdown on the invoice page, and an option to stop the late fees.",
+        link: { to: "/factura/INV-1045", label: "Invoice near recourse" },
+        risk: "A visible countdown raises anxiety, so contacts rise near the cliff.",
+        catch: "Staged rollout. Watch contacts in the last 10 days before recourse.",
+      },
+      {
+        q: "When is my payment due?",
+        share: "11%",
+        gap: "In the case's model the SME only pays at recourse, while the live site says the SME repays. Clients can't tell which date matters.",
+        built: "The invoice page shows the due date, the last day the client can pay, and the recourse date, with a countdown.",
+        link: { to: "/factura/INV-1044", label: "Late invoice" },
+        risk: "If the real model is the other one (A7), the page tells the wrong story.",
+        catch: "Confirm A7 before launch. Inquiries per invoice for this question.",
+      },
+    ],
+  },
 };
 
 const es: PresContent = {
   kicker: "Ábaco · Caso Head of Product · Ben Sykora",
-  tabs: { launch: "3. Lanzamiento y KPIs", next: "4. Próximos pasos" },
+  tabs: { launch: "3. Lanzamiento y KPIs", next: "4. Próximos pasos", appendix: "5. Apéndice" },
   sample: "Datos de ejemplo. Estas cifras son inventadas para mostrar qué mediría, no son resultados.",
   launch: {
     title: "Lanzar primero donde",
@@ -514,6 +584,59 @@ const es: PresContent = {
     governTitle: "Gobernar los números",
     govern:
       "Un motor, dos tipos de números: publicados (sitio web, promociones, marcados como estimaciones, con términos versionados) y de estado de cuenta (los del cliente, desde nuestro sistema). Para los mismos términos, nunca deben contradecirse.",
+  },
+  appendix: {
+    title: "Las cinco preguntas,",
+    accent: "una por una",
+    lead: "Para cada pregunta del caso: por qué los clientes la hacen hoy, según lo que se ve en el sitio actual; qué hace el prototipo al respecto; el nuevo riesgo que crea; y cómo detectaríamos ese riesgo.",
+    cols: { q: "Pregunta", gap: "Por qué preguntan hoy", built: "Qué construí", risk: "Nuevo riesgo", catch: "Cómo lo detectaríamos" },
+    rows: [
+      {
+        q: "¿Cuánto recibo hoy si adelanto esta factura?",
+        share: "34%",
+        gap: "El simulador público da una estimación con tasas promedio, sin porcentaje de adelanto ni comisión. Sus botones de plazo muestran NaN cuando la página se traduce automáticamente.",
+        built: "El monto exacto y el desglose completo, desde un solo motor, en el simulador y en la revisión de la solicitud.",
+        link: { to: "/simulador?monto=10000&plazo=60", label: "Simulador" },
+        risk: "Un número preciso que no coincide con el estado de cuenta real crea un nuevo tipo de reclamo.",
+        catch: "Los números publicados y los del estado de cuenta salen del mismo motor. Límite de la etapa 3: reclamos por estado de cuenta.",
+      },
+      {
+        q: "¿Cuánto me cuesta en total?",
+        share: "22%",
+        gap: "El costo aparece como una cifra sin etiqueta, sin separar interés y comisión.",
+        built: "Interés, comisión, costo total y remanente por separado, con un ⓘ en cada supuesto.",
+        link: { to: "/simulador?monto=10000&plazo=60", label: "Simulador" },
+        risk: "Ver el costo completo aleja a los prospectos.",
+        catch: "Prueba A/B, titular primero frente a desglose primero. Límite: conversión de visita a registro.",
+      },
+      {
+        q: "¿Cuándo recibo el resto?",
+        share: "18%",
+        gap: "Nada en el sitio público menciona un remanente. Después de la aprobación, el estado solo se ve si el cliente le pregunta al chatbot.",
+        built: "Un plan con fechas al solicitar, y una página de factura: cuando tu cliente nos pague, te enviamos el remanente.",
+        link: { to: "/factura/INV-1042", label: "Página de factura" },
+        risk: "El cliente paga tarde y la fecha esperada se corre.",
+        catch: "Las fechas siempre van atadas a \"cuando tu cliente nos pague\". Consultas por factura, por pregunta.",
+      },
+      {
+        q: "¿Qué pasa si mi cliente paga tarde?",
+        share: "15%",
+        gap: "Los cargos por atraso y la regla del día 31 no aparecen en ninguna parte del sitio público.",
+        built: "Una tabla de atraso con el costo diario y el día 31, una cuenta regresiva en la página de factura y una opción para detener los cargos.",
+        link: { to: "/factura/INV-1045", label: "Factura cerca del corte" },
+        risk: "Una cuenta regresiva visible genera ansiedad, y suben los contactos cerca del corte.",
+        catch: "Despliegue por etapas. Vigilar los contactos en los últimos 10 días antes del corte.",
+      },
+      {
+        q: "¿Cuándo vence mi pago?",
+        share: "11%",
+        gap: "En el modelo del caso la pyme solo paga en el corte, mientras que el sitio actual dice que la pyme paga. El cliente no sabe qué fecha importa.",
+        built: "La página de factura muestra el vencimiento, el último día en que el cliente puede pagar y la fecha de corte, con cuenta regresiva.",
+        link: { to: "/factura/INV-1044", label: "Factura atrasada" },
+        risk: "Si el modelo real es el otro (A7), la página cuenta la historia equivocada.",
+        catch: "Confirmar A7 antes del lanzamiento. Consultas por factura para esta pregunta.",
+      },
+    ],
   },
 };
 
