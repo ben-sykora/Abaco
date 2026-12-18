@@ -99,7 +99,7 @@ const en: AssumptionsContent = {
     {
       id: "A7",
       title: "The client pays the invoice to Ábaco, not to the SME",
-      question: "Who does the client pay? Your live simulator has the SME repaying principal plus interest.",
+      question: "Who does the client pay? Your live simulator has the SME repaying principal plus interest. Do you offer, or would you offer, both models?",
       impact: "If the client pays the SME, there is no remainder to release: the SME repays Ábaco by a date, and the invoice page has to be about the SME's own deadline.",
       to: "/factura/INV-1042",
       toLabel: "See it on an invoice",
@@ -219,7 +219,7 @@ const es: AssumptionsContent = {
     {
       id: "A7",
       title: "El cliente le paga la factura a Ábaco, no a la pyme",
-      question: "¿A quién le paga el cliente? Su simulador actual dice que la pyme paga capital más interés.",
+      question: "¿A quién le paga el cliente? Su simulador actual dice que la pyme paga capital más interés. ¿Ofrecen, u ofrecerían, ambos modelos?",
       impact: "Si el cliente le paga a la pyme, no hay remanente que liberar: la pyme le paga a Ábaco en una fecha, y la página de factura tiene que hablar de ese vencimiento.",
       to: "/factura/INV-1042",
       toLabel: "Verlo en una factura",

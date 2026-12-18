@@ -394,3 +394,5 @@ select.input { appearance: auto; }
 .outcome-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .tile-grid { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 900px) { .stage-metrics, .outcome-row { grid-template-columns: 1fr; } }
+.bets { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 900px) { .bets { grid-template-columns: 1fr; } }

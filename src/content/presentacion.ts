@@ -289,6 +289,10 @@ const en: PresContent = {
         d: "Businesses will use agents to find and buy financing. An agent can only choose Ábaco if the price is transparent and machine-readable. The engine becomes a sales channel, and transparency becomes the differentiator.",
       },
       {
+        t: "Two models, two markets",
+        d: "Ábaco in the middle: the client pays us, we see the payment, so terms can be generous and priced on the client's reliability. Confidential: the client never knows, the SME repays by a fixed date, so terms are stricter and priced on the SME. Each reaches SMEs the other can't, on the same engine. To check: whether confidential factoring works under Salvadoran law.",
+      },
+      {
         t: "AI review of client contracts",
         d: "The SME uploads its contract with a client; we flag risky payment terms against industry norms and suggest better wording. Better terms for the SME, better invoices for Ábaco, more data for pricing.",
       },
@@ -478,6 +482,10 @@ const es: PresContent = {
       {
         t: "Una interfaz para agentes de IA (MCP)",
         d: "Las empresas usarán agentes para encontrar y contratar financiamiento. Un agente solo puede elegir a Ábaco si el precio es transparente y legible por máquina. El motor se vuelve un canal de venta, y la transparencia, el diferenciador.",
+      },
+      {
+        t: "Dos modelos, dos mercados",
+        d: "Ábaco en el medio: el cliente nos paga, vemos el pago, así que los términos pueden ser generosos y con precio según la confiabilidad del cliente. Confidencial: el cliente nunca se entera, la pyme paga en una fecha fija, así que los términos son más estrictos y con precio según la pyme. Cada uno llega a pymes que el otro no alcanza, con el mismo motor. Por confirmar: si el factoraje confidencial funciona bajo la ley salvadoreña.",
       },
       {
         t: "Revisión de contratos con IA",
