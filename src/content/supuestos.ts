@@ -112,6 +112,22 @@ const en: AssumptionsContent = {
       why: "The case's terms are about 10 to 15% cheaper than your live simulator (90% advance, 1.5% fee upfront).",
     },
     {
+      q: "Can the SME pay us back early, before its client pays?",
+      why: "If interest stops when it does, early repayment saves money and belongs on the invoice page. Today the prototype only offers it to stop late fees.",
+    },
+    {
+      q: "Can the SME cover the balance in instalments instead of all at once?",
+      why: "After day 30, a payment plan is the difference between keeping a client and opening a collections case. The invoice page would show the plan and the next payment.",
+    },
+    {
+      q: "What happens if the client pays only part of the invoice, or disputes it?",
+      why: "Both the remainder and the balance change, and nothing in the product would explain it today.",
+    },
+    {
+      q: "When a client is late, who chases them: Ábaco or the SME?",
+      why: "It decides what the invoice page asks the SME to do during the 30 days, and what our reminders say.",
+    },
+    {
       q: "Which channel do the 1,000 inquiries come through, and are they tagged by question?",
       why: "Without tagging, we can't tell which screen reduced which question.",
     },
@@ -210,6 +226,22 @@ const es: AssumptionsContent = {
     {
       q: "¿Qué precios debe mostrar el simulador?",
       why: "Los términos del caso son entre 10 y 15% más baratos que su simulador actual (90% de adelanto, 1.5% de comisión al inicio).",
+    },
+    {
+      q: "¿La pyme puede pagarnos antes, sin esperar a que pague su cliente?",
+      why: "Si el interés se detiene al hacerlo, pagar antes ahorra dinero y debería aparecer en la página de factura. Hoy el prototipo solo lo ofrece para detener los cargos por atraso.",
+    },
+    {
+      q: "¿La pyme puede cubrir el saldo en cuotas en lugar de todo de una vez?",
+      why: "Después del día 30, un plan de pagos es la diferencia entre conservar un cliente y abrir un caso de cobranza. La página de factura mostraría el plan y el próximo pago.",
+    },
+    {
+      q: "¿Qué pasa si el cliente paga solo una parte de la factura, o la disputa?",
+      why: "Cambian tanto el remanente como el saldo, y hoy nada en el producto lo explicaría.",
+    },
+    {
+      q: "Cuando un cliente se atrasa, ¿quién le cobra: Ábaco o la pyme?",
+      why: "Define qué le pide la página de factura a la pyme durante los 30 días, y qué dicen nuestros recordatorios.",
     },
     {
       q: "¿Por qué canal llegan las mil consultas, y están etiquetadas por pregunta?",
