@@ -124,14 +124,14 @@ const en: PresContent = {
         title: "Baseline",
         who: "2 to 4 weeks, no changes",
         how: "Tag every inquiry by stage and question. Log events by client and invoice. Feature flags.",
-        measure: "Inquiries per active invoice, by question",
+        measure: "Inquiries per 100 active invoices, per week, by question",
       },
       {
         n: "1",
         title: "Invoice page and agent links",
         who: "Clients with an active advance",
         how: "Staged by cohort. Agents send the invoice link instead of typing numbers.",
-        measure: "Inquiries per active invoice; statement mismatches; reply time",
+        measure: "Inquiries per 100 active invoices, per week; statement complaints; reply time",
         risk: "Accuracy and anxiety: a countdown can raise contacts before it lowers them",
       },
       {
@@ -319,14 +319,14 @@ const es: PresContent = {
         title: "Línea base",
         who: "2 a 4 semanas, sin cambios",
         how: "Etiquetar cada consulta por etapa y pregunta. Registrar eventos por cliente y factura. Feature flags.",
-        measure: "Consultas por factura activa, por pregunta",
+        measure: "Consultas por cada 100 facturas activas, por semana y por pregunta",
       },
       {
         n: "1",
         title: "Página de factura y enlaces de agentes",
         who: "Clientes con un adelanto activo",
         how: "Por cohortes. Los agentes envían el enlace en lugar de escribir números.",
-        measure: "Consultas por factura activa; diferencias con el estado de cuenta; tiempo de respuesta",
+        measure: "Consultas por cada 100 facturas activas, por semana; reclamos por estado de cuenta; tiempo de respuesta",
         risk: "Precisión y ansiedad: una cuenta regresiva puede subir los contactos antes de bajarlos",
       },
       {
