@@ -132,6 +132,10 @@ const en: AssumptionsContent = {
       why: "Without tagging, we can't tell which screen reduced which question.",
     },
     {
+      q: "How many requests, approvals and active clients do you have per month?",
+      why: "It decides whether A/B tests can reach a clear answer, or whether we rely on holdouts, cohorts and interviews.",
+    },
+    {
       q: "Is the chatbot live, and how many questions does it resolve on its own?",
       why: "If it is, it should call this pricing engine instead of doing the math itself.",
     },
@@ -246,6 +250,10 @@ const es: AssumptionsContent = {
     {
       q: "¿Por qué canal llegan las mil consultas, y están etiquetadas por pregunta?",
       why: "Sin etiquetas, no podemos saber qué pantalla redujo qué pregunta.",
+    },
+    {
+      q: "¿Cuántas solicitudes, aprobaciones y clientes activos tienen al mes?",
+      why: "Define si las pruebas A/B pueden llegar a una respuesta clara, o si dependemos de grupos de control, cohortes y entrevistas.",
     },
     {
       q: "¿El chatbot está activo, y cuántas preguntas resuelve solo?",
